@@ -2248,6 +2248,16 @@ html[data-app] .phone-hint {
   margin-top: 22px;
 }
 
+.thanks-locked-secondary {
+  display: block;
+  width: fit-content;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--text-2, rgba(245, 245, 243, 0.7));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .thanks-spinner {
   display: block;
   width: 26px;

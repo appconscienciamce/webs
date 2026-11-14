@@ -90,9 +90,11 @@ export const thanksLocked = {
   missing: {
     eyebrow: "Bootcamp — Creadores Conscientes",
     title: "Esta página es para quienes ya compraron.",
-    lead: "Si ya compraste, revisá tu mail: ahí tenés todos los pasos para empezar.",
-    cta: "Ver el bootcamp",
-    href: "/",
+    lead: "Si ya compraste, revisá tu mail: ahí tenés todos los pasos. Si te falta completar tu roadmap, hacelo desde acá.",
+    cta: "Completar mi roadmap",
+    href: "/roadmap",
+    /** For whoever landed here without buying. */
+    secondary: { label: "Ver el bootcamp", href: "/" },
   },
   pending: {
     eyebrow: "Bootcamp — Creadores Conscientes",

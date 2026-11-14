@@ -1,4 +1,5 @@
 import Image from "@/components/safe-image";
+import { CtaContent } from "@/components/cta-content";
 import { ActionLink } from "@/components/thanks/action-link";
 import { Checklist } from "@/components/thanks/checklist";
 import { RoadmapFile } from "@/components/thanks/roadmap-file";
@@ -92,8 +93,14 @@ export function ThanksLocked({ state, attempt = 0 }: { state: "missing" | "pendi
         <p>{late ? thanksLocked.pending.late : copy.lead}</p>
         {state === "pending" && !late && <span aria-hidden className="thanks-spinner" />}
         {(state === "missing" || late) && (
+          // The label goes through CtaContent: bare text sits under the gold layer and disappears.
           <a className="btn btn-solid thanks-locked-cta" href={copy.href}>
-            {copy.cta}
+            <CtaContent label={copy.cta} />
+          </a>
+        )}
+        {state === "missing" && (
+          <a className="thanks-locked-secondary" href={thanksLocked.missing.secondary.href}>
+            {thanksLocked.missing.secondary.label}
           </a>
         )}
         {state === "pending" && <RetryReload attempt={attempt} max={MAX} delayMs={3000} />}
