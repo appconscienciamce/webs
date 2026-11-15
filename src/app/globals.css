@@ -6342,6 +6342,67 @@ html.map-overlay body {
   visibility: hidden;
 }
 
+/* The hour in each country, under the tiles (the /v2 hero). */
+.cd-zones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(241, 240, 235, 0.12);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: rgba(241, 240, 235, 0.78);
+}
+
+.cd-zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.cd-zone .flag {
+  width: 16px;
+  height: 11px;
+  border-radius: 2px;
+}
+
+/* One countdown at a time: while the big one is on screen, the one in the bar steps
+   aside. It keeps its width, so nothing else in the bar moves. */
+.sys-pill--count {
+  transition: opacity 0.25s ease, visibility 0.25s;
+}
+
+html[data-cd-hero] .sys-pill--count {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Short phones (an in-app browser on a small iPhone): the panel tightens so the hero's
+   button still ends on the first screen. */
+@media (max-width: 719px) and (max-height: 640px) {
+  .cd.cd-hero {
+    gap: 8px;
+    padding: 10px 12px 11px;
+  }
+
+  .cd-hero .cd-tile {
+    padding: 6px 0 5px;
+  }
+
+  .cd-hero .cd-tile b {
+    font-size: 27px;
+  }
+
+  .cd-hero .cd-zones {
+    padding-top: 8px;
+  }
+}
+
 .cd-live-day {
   margin: 0;
   font-family: var(--font-display);

@@ -168,6 +168,7 @@ export const bootcamp: BootcampContent = {
       panel: {
         title: "Empieza en",
         when: "Mar 17 · 15:00 ARG",
+        date: "Mar 17",
         live: "En vivo ahora",
         of: "de 2",
         units: { d: "días", dOne: "día", h: "horas", m: "min", s: "seg" },

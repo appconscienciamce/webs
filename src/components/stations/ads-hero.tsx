@@ -24,20 +24,17 @@ export function AdsQualifier({ className = "" }: { className?: string }) {
   return <p className={`ads-qualifier ${className}`}>{bootcamp.ads.qualifier}</p>;
 }
 
-/** The hour in each country. The countdown above the button carries the date. */
-function AdsChips() {
-  const { editorial } = bootcamp;
+/** The hour in each country, under the countdown's tiles. */
+function AdsZones() {
   return (
-    <div className="ads-chips">
-      <p className="ads-chip-row">
-        {editorial.days.zones.map((zone) => (
-          <span key={zone.flag} className="ads-chip ads-chip-zone">
-            <Flag code={zone.flag} />
-            {zone.flag.toUpperCase()} {zone.time}
-          </span>
-        ))}
-      </p>
-    </div>
+    <p className="cd-zones">
+      {bootcamp.editorial.days.zones.map((zone) => (
+        <span key={zone.flag} className="cd-zone">
+          <Flag code={zone.flag} />
+          {zone.flag.toUpperCase()} {zone.time}
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -74,7 +71,6 @@ export function EdHero() {
   const cut = copy.lead.lastIndexOf(copy.leadHighlight);
   return (
     <div className="ed ed-paper ed-hero">
-      <AdsChips />
       <div className="ads-hero-copy">
         <h1 id="hero-title" className="ed-hero-title">
           <span className="sr-only">{hero.programName}: </span>
@@ -96,7 +92,7 @@ export function EdHero() {
         <AdsProof />
         <AdsFaces />
       </div>
-      <CountdownPanel className="cd-hero" />
+      <CountdownPanel className="cd-hero" zones={<AdsZones />} hidesBar />
       <CtaButton label={adsCtaLabel()} track="hero_cta_click" className="ads-hero-cta" href={ADS_TICKET_HREF} />
     </div>
   );

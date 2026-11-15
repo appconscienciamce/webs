@@ -100,6 +100,8 @@ export interface OsCopy {
     panel: {
       title: string;
       when: string;
+      /** The date alone, when the hour in each country goes under the tiles. */
+      date: string;
       live: string;
       of: string;
       units: { d: string; dOne: string; h: string; m: string; s: string };

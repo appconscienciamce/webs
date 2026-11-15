@@ -83,44 +83,6 @@
   gap: calc(var(--hero-gap) * 0.6);
 }
 
-/* ---------------- When: the hour in each country ---------------- */
-
-.ads-chips {
-  display: grid;
-  gap: 8px;
-}
-
-.ads-chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-}
-
-.ads-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  padding: 0 11px;
-  background: rgba(21, 21, 21, 0.07);
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px rgba(21, 21, 21, 0.16);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--ink);
-}
-
-.ads-chip-zone .flag {
-  width: 18px;
-  height: 12px;
-  border-radius: 2px;
-  box-shadow: 0 0 0 0.5px rgba(21, 21, 21, 0.3);
-}
-
 /* ---------------- Promise ---------------- */
 
 .ed-hero-title {

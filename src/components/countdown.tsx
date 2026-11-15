@@ -1,23 +1,57 @@
 "use client";
 
+import { useEffect, useRef, type ReactNode } from "react";
 import { bootcamp } from "@/content/bootcamp";
 import { pad2, useCountdown } from "@/lib/use-countdown";
 
 /**
+ * While this panel is on screen, the countdown in the system bar steps aside
+ * (`html[data-cd-hero]`), so the page shows one countdown at a time.
+ */
+function useHidesBarCountdown(enabled: boolean, shape: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el) return;
+    const root = document.documentElement;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) root.dataset.cdHero = "";
+      else delete root.dataset.cdHero;
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      delete root.dataset.cdHero;
+    };
+  }, [enabled, shape]);
+  return ref;
+}
+
+/**
  * The time left until the first live session, by the second. Real, never simulated:
  * it counts to `offer.eventDates.startsAt`, says which live day it is during the event,
- * and disappears once it is over.
+ * and disappears once it is over. `zones` goes under the tiles (the hour in each country);
+ * the head then says the date alone.
  */
-export function CountdownPanel({ className = "" }: { className?: string }) {
+export function CountdownPanel({
+  className = "",
+  zones,
+  hidesBar = false,
+}: {
+  className?: string;
+  zones?: ReactNode;
+  hidesBar?: boolean;
+}) {
   const state = useCountdown();
   const copy = bootcamp.os.countdown;
   const { panel } = copy;
+  const ref = useHidesBarCountdown(hidesBar, state.phase === "live" ? "live" : "count");
 
   if (state.phase === "over") return null;
 
   if (state.phase === "live") {
     return (
-      <div className={`cd cd-live ${className}`} role="timer" aria-label={`${panel.live} · ${copy.day} ${state.day}`}>
+      <div ref={ref} className={`cd cd-live ${className}`} role="timer" aria-label={`${panel.live} · ${copy.day} ${state.day}`}>
         <p className="cd-head">
           <span aria-hidden className="cd-dot" />
           <span>{panel.live}</span>
@@ -41,6 +75,7 @@ export function CountdownPanel({ className = "" }: { className?: string }) {
 
   return (
     <div
+      ref={ref}
       className={`cd ${className}`}
       role="timer"
       aria-label={state.phase === "pending" ? undefined : spoken}
@@ -49,7 +84,7 @@ export function CountdownPanel({ className = "" }: { className?: string }) {
       <p className="cd-head" aria-hidden>
         <span className="cd-dot" />
         <span>{panel.title}</span>
-        <span className="cd-when">{panel.when}</span>
+        <span className="cd-when">{zones ? panel.date : panel.when}</span>
       </p>
       <ol className="cd-tiles" aria-hidden>
         {tiles.map((tile) => (
@@ -60,6 +95,7 @@ export function CountdownPanel({ className = "" }: { className?: string }) {
           </li>
         ))}
       </ol>
+      {zones}
     </div>
   );
 }

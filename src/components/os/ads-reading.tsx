@@ -26,10 +26,12 @@ function watchStickyButton() {
   let heroSeen = true;
   let ticketSeen = false;
   const options = { root: win, rootMargin: `0px 0px -${BAR_PX}px 0px` };
+  // The hero's button counts with the whole window: while it is on screen the bar is not
+  // there to cover it, and measuring above the bar would summon the bar over a visible button.
   const heroObserver = new IntersectionObserver(([entry]) => {
     heroSeen = entry.isIntersecting;
     sync(heroSeen, ticketSeen);
-  }, { ...options, threshold: 0.9 });
+  }, { root: win, threshold: 0.9 });
   const ticketObserver = new IntersectionObserver(([entry]) => {
     ticketSeen = entry.isIntersecting;
     sync(heroSeen, ticketSeen);
