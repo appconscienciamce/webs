@@ -5,6 +5,7 @@ import { Scribble } from "@/components/os/glyphs";
 import { MapCard } from "@/components/os/mobile-chrome";
 import { CrumpleNote } from "@/components/crumple-note";
 import { TechText } from "@/components/tech-text";
+import { CountdownPanel } from "@/components/countdown";
 import { resolveClaim } from "@/lib/offer";
 import type { Variant } from "@/content/types";
 import { ManifestoBoard } from "./manifesto-board";
@@ -53,11 +54,16 @@ export function HeroStation({ variant, ads }: { variant: Variant; ads?: boolean 
         <TechText text={hero.promiseHighlight} className="hero-tech" />
       </Piece>
       <Piece x={44} y={528} w={590} className="hero-cta">
+        <CountdownPanel className="cd-hero cd-hero--phone" />
         <CtaButton track="hero_cta_click" />
         <a href="#mapa" className="btn btn-line" data-track="hero_cta_click">
           {hero.secondaryCta}
         </a>
         <MapCard title={os.mapCard.title} text={os.mapCard.text} cta={os.mapCard.cta} />
+      </Piece>
+      {/* On the board the countdown fills the room beside the short second line of the title. */}
+      <Piece x={640} y={186} w={356} className="hero-count">
+        <CountdownPanel className="cd-hero cd-hero--board" />
       </Piece>
       <Piece x={690} y={334} w={306} as="aside" className="hero-facts">
         <p className="hero-format">

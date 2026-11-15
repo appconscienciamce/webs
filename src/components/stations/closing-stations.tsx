@@ -2,6 +2,7 @@ import { bootcamp } from "@/content/bootcamp";
 import { ClaimText, PhotoStack, PriceText, Print } from "@/components/editorial";
 import { Piece, Station } from "@/components/board/primitives";
 import { CtaContent } from "@/components/cta-content";
+import { CountdownStrip } from "@/components/countdown";
 import { FaqItem } from "@/components/faq-item";
 import { HalftoneImage } from "@/components/halftone-image";
 import { VideoCard } from "@/components/video-card";
@@ -223,6 +224,7 @@ export function EnrollStation({ variant }: { variant: Variant }) {
                 <PriceText fallback={investment.ticket.pricePending} />
               </strong>
             </p>
+            <CountdownStrip className="cd-ticket" />
             <a
               href={checkoutLive ? ctaHref : `#${REGISTRATION_ANCHOR}`}
               data-track="pricing_cta_click"

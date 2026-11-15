@@ -6,7 +6,7 @@ import { startColor } from "@/lib/phone-color";
 import { startReveal } from "@/lib/phone-reveal";
 
 /** The bar covers the bottom of the window: something counts as seen above it. */
-const BAR_PX = 72;
+const BAR_PX = 100;
 
 /**
  * The sticky buy button waits while the hero's own button is on screen, and goes away

@@ -3,7 +3,7 @@ import { bootcamp } from "@/content/bootcamp";
 import { CtaButton } from "@/components/editorial";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { ADS_TICKET_HREF, adsCtaLabel } from "@/lib/offer";
-import { AdsCountdownChip } from "./ads-date-line";
+import { CountdownPanel } from "@/components/countdown";
 import { Flag } from "./flags";
 
 /** The proof box: the figure, then the case. */
@@ -24,15 +24,11 @@ export function AdsQualifier({ className = "" }: { className?: string }) {
   return <p className={`ads-qualifier ${className}`}>{bootcamp.ads.qualifier}</p>;
 }
 
-/** When and at what time: the countdown, the dates, and the hour in each country. */
+/** The hour in each country. The countdown above the button carries the date. */
 function AdsChips() {
-  const { ads, editorial } = bootcamp;
+  const { editorial } = bootcamp;
   return (
     <div className="ads-chips">
-      <p className="ads-chip-row">
-        <AdsCountdownChip />
-        <span className="ads-chip">{ads.dateChip}</span>
-      </p>
       <p className="ads-chip-row">
         {editorial.days.zones.map((zone) => (
           <span key={zone.flag} className="ads-chip ads-chip-zone">
@@ -100,6 +96,7 @@ export function EdHero() {
         <AdsProof />
         <AdsFaces />
       </div>
+      <CountdownPanel className="cd-hero" />
       <CtaButton label={adsCtaLabel()} track="hero_cta_click" className="ads-hero-cta" href={ADS_TICKET_HREF} />
     </div>
   );

@@ -1,6 +1,7 @@
 import { bootcamp } from "@/content/bootcamp";
 import { Piece, Station } from "@/components/board/primitives";
 import { CtaContent } from "@/components/cta-content";
+import { CountdownStrip } from "@/components/countdown";
 import { FaqItem } from "@/components/faq-item";
 import { ADS_TICKET_ANCHOR, REGISTRATION_ANCHOR, adsTicketCtaLabel, checkoutLive, ctaHref, priceExact } from "@/lib/offer";
 import { EdEnroll } from "./phone-editorial";
@@ -72,6 +73,7 @@ export function AdsEnrollStation() {
               <span>{investment.ticket.priceLabel}</span>
               <strong>{price ?? investment.ticket.pricePending}</strong>
             </p>
+            <CountdownStrip className="cd-ticket" />
             <a href={checkoutLive ? ctaHref : `#${REGISTRATION_ANCHOR}`} data-track="pricing_cta_click" className="btn btn-solid ticket-cta">
               <CtaContent label={adsTicketCtaLabel()} />
             </a>

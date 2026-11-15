@@ -9,6 +9,7 @@ import { PhoneHome, type PhoneApp } from "./phone-home";
 import { SoundControl } from "./sound-control";
 import { SystemCountdown } from "./system-countdown";
 import { VideoCard } from "@/components/video-card";
+import { CountdownStrip } from "@/components/countdown";
 
 export function SystemBar({ variant }: { variant: Variant }) {
   const { os, hero, brand, chapters, offer, editorial } = bootcamp;
@@ -162,6 +163,7 @@ export function DesktopShell() {
 export function FlowBar({ price, label, href }: { price: string | null; label?: string; href?: string }) {
   return (
     <div className="flow-bar" data-flow-bar>
+      <CountdownStrip className="cd-flow" />
       <CtaButton label={label} note={price ?? undefined} href={href} />
     </div>
   );

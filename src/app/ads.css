@@ -83,7 +83,7 @@
   gap: calc(var(--hero-gap) * 0.6);
 }
 
-/* ---------------- When: countdown, dates, hours ---------------- */
+/* ---------------- When: the hour in each country ---------------- */
 
 .ads-chips {
   display: grid;
@@ -112,13 +112,6 @@
   line-height: 1;
   white-space: nowrap;
   color: var(--ink);
-}
-
-/* The countdown is the one that moves: it gets the weight. */
-.ads-chip-live {
-  background: var(--ink);
-  box-shadow: none;
-  color: var(--paper);
 }
 
 .ads-chip-zone .flag {

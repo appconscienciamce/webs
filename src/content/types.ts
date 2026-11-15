@@ -96,6 +96,14 @@ export interface OsCopy {
     units: { d: string; h: string; m: string; s: string };
     today: string;
     day: string;
+    /** The big countdown in the heroes. `of` follows the live day: "Día 1 de 2". */
+    panel: {
+      title: string;
+      when: string;
+      live: string;
+      of: string;
+      units: { d: string; dOne: string; h: string; m: string; s: string };
+    };
   };
   windowTitle: string;
   openMap: string;
@@ -178,10 +186,6 @@ export interface BootcampContent {
     /** The smaller paragraph under the headline. `leadHighlight` is its tail set in italics. */
     lead: string;
     leadHighlight: string;
-    /** The date chip: "17 y 18 nov". */
-    dateChip: string;
-    /** The countdown chip, by days left. `{n}` is the number of days. */
-    dateLine: { soon: string; tomorrow: string; today: string; dayTwo: string };
     /** Intro of "who we are" on this page, where the hosts section no longer follows. */
     authorityIntro: string[];
     /** The ticket as a full offer. `notes` are the short lines under each kit card title, in the same order. */

@@ -117,13 +117,6 @@ export const bootcamp: BootcampContent = {
     promise: "En 2 días te mostramos cómo escalamos 4 negocios a +USD 100K/mes.",
     lead: "Para que conviertas tu experiencia en una posición que el mercado entienda, valore y quiera comprar.",
     leadHighlight: "entienda, valore y quiera comprar.",
-    dateChip: "17 y 18 nov",
-    dateLine: {
-      soon: "Empieza este martes",
-      tomorrow: "Empieza mañana",
-      today: "Es hoy",
-      dayTwo: "Hoy es el día 2",
-    },
     authorityIntro: ["Esto es lo que logramos después de más de 3 años detrás de las marcas personales más grandes:"],
     ticket: {
       includes: "Qué incluye",
@@ -172,6 +165,13 @@ export const bootcamp: BootcampContent = {
       units: { d: "d", h: "h", m: "m", s: "s" },
       today: "Hoy en vivo",
       day: "Día",
+      panel: {
+        title: "Empieza en",
+        when: "Mar 17 · 15:00 ARG",
+        live: "En vivo ahora",
+        of: "de 2",
+        units: { d: "días", dOne: "día", h: "horas", m: "min", s: "seg" },
+      },
     },
     windowTitle: "Mapa de creación / Creadores Conscientes",
     openMap: "Abrir el mapa",
