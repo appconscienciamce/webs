@@ -22,7 +22,7 @@ export const bootcamp: BootcampContent = {
       { label: "Grabación", value: "Queda grabado", approved: true },
     ],
     checkoutUrl: "https://buy.stripe.com/4gMbJ24iOgfQ5AH6htgA901",
-    eventDates: { start: "2026-11-17", end: "2026-11-18" },
+    eventDates: { start: "2026-11-17", end: "2026-11-18", startsAt: "2026-11-17T15:00:00-03:00" },
   },
 
   seo: {
@@ -119,7 +119,7 @@ export const bootcamp: BootcampContent = {
     leadHighlight: "entienda, valore y quiera comprar.",
     dateChip: "17 y 18 nov",
     dateLine: {
-      soon: "Empieza en {n} días",
+      soon: "Empieza este martes",
       tomorrow: "Empieza mañana",
       today: "Es hoy",
       dayTwo: "Hoy es el día 2",
@@ -168,11 +168,8 @@ export const bootcamp: BootcampContent = {
     },
     liveBadge: "2 días en vivo",
     countdown: {
-      dates: "17 y 18 nov",
-      left: "Faltan",
-      leftOne: "Falta",
-      unit: "días",
-      unitOne: "día",
+      startsIn: "Empieza en",
+      units: { d: "d", h: "h", m: "m", s: "s" },
       today: "Hoy en vivo",
       day: "Día",
     },

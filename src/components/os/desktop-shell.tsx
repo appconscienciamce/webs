@@ -22,16 +22,16 @@ export function SystemBar({ variant }: { variant: Variant }) {
   }));
   return (
     <header className="sys-bar">
-      <a href="#inicio" className="sys-brand">
+      {/* The mark alone: the bar leaves its room to the countdown. */}
+      <a href="#inicio" className="sys-brand" aria-label={hero.programName}>
         <Image src={brand.mark.src!} alt="" width={brand.mark.width} height={brand.mark.height} />
-        <span>{hero.programName}</span>
       </a>
       <MenuBar groups={groups} label={os.navLabel} />
       <div className="sys-right">
         <span className="sys-live">{os.liveBadge}</span>
         <SoundControl ui={os.sound} />
         <StatusGlyphs />
-        <SystemCountdown dates={offer.eventDates} copy={os.countdown} dated={current} />
+        <SystemCountdown dates={offer.eventDates} copy={os.countdown} />
       </div>
     </header>
   );

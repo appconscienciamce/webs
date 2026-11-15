@@ -49,7 +49,8 @@ export interface OfferConfig {
    */
   checkoutUrl: string | null;
   /** The live days, as calendar dates in Buenos Aires (YYYY-MM-DD). The system bar counts down to them. */
-  eventDates: { start: string; end: string };
+  /** `startsAt` is the first live session, with its offset: the bar counts down to it by the second. */
+  eventDates: { start: string; end: string; startsAt: string };
 }
 
 export interface Seo {
@@ -90,7 +91,12 @@ export interface OsCopy {
   sound: { label: string; track: string; play: string; pause: string; playing: string; paused: string; volume: string };
   liveBadge: string;
   /** The days left until the bootcamp, where the clock is. Singular and plural, and the live days. */
-  countdown: { dates: string; left: string; leftOne: string; unit: string; unitOne: string; today: string; day: string };
+  countdown: {
+    startsIn: string;
+    units: { d: string; h: string; m: string; s: string };
+    today: string;
+    day: string;
+  };
   windowTitle: string;
   openMap: string;
   resume: string;

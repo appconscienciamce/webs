@@ -25,3 +25,23 @@ export function eventMoment({ start, end }: { start: string; end: string }, now:
   if (today > dateOf(end)) return { phase: "over" };
   return { phase: "live", day: today - dateOf(start) + 1 };
 }
+
+export interface TimeLeft {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
+
+/** What is left until `startsAt` (an ISO moment with its offset), or null once it has started. */
+export function timeLeft(startsAt: string, now: Date): TimeLeft | null {
+  const ms = Date.parse(startsAt) - now.getTime();
+  if (!(ms > 0)) return null;
+  const total = Math.floor(ms / 1000);
+  return {
+    days: Math.floor(total / 86_400),
+    hours: Math.floor(total / 3_600) % 24,
+    minutes: Math.floor(total / 60) % 60,
+    seconds: total % 60,
+  };
+}

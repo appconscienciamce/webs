@@ -747,6 +747,34 @@ html:not(.js) .sys-menu:focus-within .sys-drop {
   color: var(--text-2);
 }
 
+/* The live countdown: fixed-width digits, so the pill does not shake every second,
+   and the dot beats with the seconds. */
+.sys-pill-seg {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.sys-pill-seg + .sys-pill-seg {
+  margin-left: 0.4em;
+}
+
+.sys-pill-seg-unit {
+  margin-left: 0.08em;
+  font-family: var(--font-body);
+  font-size: 0.82em;
+  color: var(--text-2);
+}
+
+.sys-pill.sys-pill--count .sys-pill-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.sys-pill--count .sys-pill-dot::after {
+  animation-duration: 1s;
+}
+
 /* Before the first count the words are there, unseen, holding their width. */
 .sys-pill[data-pending] .sys-pill-text {
   visibility: hidden;

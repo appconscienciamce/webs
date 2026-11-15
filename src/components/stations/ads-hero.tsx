@@ -55,7 +55,7 @@ function AdsFaces() {
         {faces.map((face, i) => (
           <li key={face.name} className="ads-face">
             {face.image ? (
-              <Image src={face.image.src!} alt="" width={72} height={72} quality={85} />
+              <Image src={face.image.src!} alt="" width={72} height={72} quality={90} />
             ) : (
               <b aria-hidden>{face.name.charAt(0)}</b>
             )}

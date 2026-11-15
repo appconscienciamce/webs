@@ -71,7 +71,7 @@ function Frame({ children }: { children: React.ReactNode }) {
           {bootcamp.hero.programName}
         </span>
         <div className="sys-right">
-          <SystemCountdown dates={offer.eventDates} copy={os.countdown} dated />
+          <SystemCountdown dates={offer.eventDates} copy={os.countdown} />
         </div>
       </header>
       <main className="thanks-page">{children}</main>
@@ -215,7 +215,7 @@ export function ThanksPage({ variant, vip = false, buyer }: { variant: Variant; 
           {bootcamp.hero.programName}
         </span>
         <div className="sys-right">
-          {current ? <SystemCountdown dates={offer.eventDates} copy={os.countdown} dated /> : <SystemClock />}
+          {current ? <SystemCountdown dates={offer.eventDates} copy={os.countdown} /> : <SystemClock />}
         </div>
       </header>
 
