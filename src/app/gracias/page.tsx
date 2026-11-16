@@ -20,7 +20,8 @@ export default async function GraciasPage({
   searchParams: Promise<{ session_id?: string; intento?: string }>;
 }) {
   const { session_id: sessionId, intento } = await searchParams;
-  if (!sessionId) return <ThanksLocked state="missing" />;
+  // Without a session the page still shows every step (VIP included); only the purchase is not tracked.
+  if (!sessionId) return <ThanksPage variant="current" />;
   const buyer = await findBuyer(sessionId);
   if (!buyer) return <ThanksLocked state="pending" attempt={Number(intento) || 0} />;
   const purchase = await trackPurchase(sessionId, buyer, "/gracias");
