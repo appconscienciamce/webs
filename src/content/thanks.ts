@@ -154,6 +154,8 @@ export const thanksCurrent = {
   fields: {
     name: "Nombre y apellido",
     email: "Email",
+    /** The admin panel links each roadmap to its purchase by email: a different one leaves it loose. */
+    emailHint: "Usá el mismo email con el que compraste tu entrada.",
     ...phoneCopy,
     project: "¿Quién sos, qué hacés actualmente y qué estás construyendo?",
     projectHint: "Contanos brevemente qué vendés, a quién ayudás, cuál es tu rol y en qué etapa está hoy tu marca o negocio.",

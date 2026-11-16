@@ -8,7 +8,7 @@ import { track } from "@/lib/analytics";
 interface RoadmapCopy {
   id: string;
   endpoint: string | null;
-  fields: PhoneCopy & { name: string; email: string; project: string; goal: string; projectHint?: string; goalHint?: string };
+  fields: PhoneCopy & { name: string; email: string; emailHint?: string; project: string; goal: string; projectHint?: string; goalHint?: string };
   file: { name: string; open: string; close: string; hint: string };
   next: string;
   back: string;
@@ -162,6 +162,7 @@ export function RoadmapFile({
               </label>
               <label>
                 <span>{fields.email}</span>
+                {fields.emailHint && <small className="roadmap-hint">{fields.emailHint}</small>}
                 <input name="email" type="email" autoComplete="email" maxLength={320} required defaultValue={prefill?.email} />
               </label>
               {everOpen && <PhoneField copy={fields} />}
