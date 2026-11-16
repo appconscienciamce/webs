@@ -1710,13 +1710,10 @@ html[data-app] .phone-hint {
   white-space: nowrap;
 }
 
+/* The gold primary button, like every buy button on the site. */
 .vip-ticket-cta {
   width: 100%;
   justify-content: center;
-  gap: 8px;
-  background: #f1f0eb;
-  color: #151515;
-  border: 0;
 }
 
 .vip-ticket-barcode {
@@ -2279,6 +2276,110 @@ html[data-app] .phone-hint {
   background: var(--paper);
   border-radius: 16px;
   color: var(--ink);
+}
+
+/* ---------- /roadmap once sent: the thank-you, the sent file, the last step ---------- */
+
+.roadmap-done {
+  display: grid;
+  gap: 24px;
+  max-width: 760px;
+  animation: roadmap-done-in 0.5s var(--ease-mac, ease) both;
+}
+
+.roadmap-done .thanks-hero {
+  margin-bottom: 0;
+}
+
+.roadmap-done h1:focus {
+  outline: none;
+}
+
+.roadmap-done-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* A gold seal with a check, the same gold as the buy buttons. */
+.roadmap-done-check {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #f1e2b8, #c9a04a 55%, #a07829);
+  box-shadow: 0 0 0 4px rgba(201, 160, 74, 0.18);
+}
+
+.roadmap-done-check::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 4px;
+  width: 5px;
+  height: 9px;
+  border: solid #1a1306;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.roadmap-done-file {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 14px 18px;
+  background: var(--paper);
+  border-radius: 14px;
+  color: var(--ink);
+}
+
+.roadmap-done-file strong {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Stamped, like the VIP ticket's "Confirmado". */
+.roadmap-done-stamp {
+  margin-left: auto;
+  padding: 5px 10px;
+  border: 1.5px solid #2f7d4a;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #2f7d4a;
+  transform: rotate(-4deg);
+}
+
+.roadmap-done-next {
+  display: grid;
+  gap: 24px;
+}
+
+.roadmap-done-live {
+  display: grid;
+  gap: 12px;
+}
+
+.roadmap-done-live .eyebrow {
+  margin: 0;
+}
+
+@keyframes roadmap-done-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roadmap-done {
+    animation: none;
+  }
 }
 
 

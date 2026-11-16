@@ -3,6 +3,8 @@ import { CtaContent } from "@/components/cta-content";
 import { ActionLink } from "@/components/thanks/action-link";
 import { Checklist } from "@/components/thanks/checklist";
 import { RoadmapFile } from "@/components/thanks/roadmap-file";
+import { RoadmapAlone } from "@/components/thanks/roadmap-alone";
+import { CountdownPanel } from "@/components/countdown";
 import { RoadmapForm } from "@/components/thanks/roadmap-form";
 import { SiteFooter } from "@/components/site-footer";
 import { VideoCard } from "@/components/video-card";
@@ -111,17 +113,33 @@ export function ThanksLocked({ state, attempt = 0 }: { state: "missing" | "pendi
 
 /** The roadmap alone, open: the link Santiago shares by WhatsApp. */
 export function RoadmapPage() {
-  const { roadmap } = thanks;
+  const { whatsapp } = thanks;
+  const { done } = roadmapPage;
   return (
     <Frame>
-      <div className="thanks-hero">
-        <p className="eyebrow">{roadmapPage.eyebrow}</p>
-        <h1>{roadmapPage.title}</h1>
-        <p>{roadmapPage.lead}</p>
-      </div>
-      <div className="thanks-roadmap-alone">
-        <RoadmapFile copy={{ ...roadmap, ...thanksCurrent }} defaultOpen />
-      </div>
+      <RoadmapAlone
+        intro={
+          <div className="thanks-hero">
+            <p className="eyebrow">{roadmapPage.eyebrow}</p>
+            <h1>{roadmapPage.title}</h1>
+            <p>{roadmapPage.lead}</p>
+          </div>
+        }
+        next={
+          <div className="roadmap-done-next">
+            <StepWindow id={whatsapp.id} number={1} title={done.stepTitle} text={done.stepText} badge={done.stepBadge}>
+              <div className="thanks-action">
+                <ActionLink href={whatsapp.url} label={whatsapp.cta} unavailable={whatsapp.unavailable} event="whatsapp_click" />
+                <p className="thanks-note">{done.already}</p>
+              </div>
+            </StepWindow>
+            <section className="roadmap-done-live" aria-label={done.seeYou}>
+              <p className="eyebrow">{done.seeYou}</p>
+              <CountdownPanel hidesBar />
+            </section>
+          </div>
+        }
+      />
     </Frame>
   );
 }
@@ -161,8 +179,8 @@ function VipTicket({ confirmed = false }: { confirmed?: boolean }) {
               <span>{vip.priceLabel}</span>
               <strong>{vip.price}</strong>
             </p>
-            <a href={vip.url} data-track="vip_cta_click" className="btn vip-ticket-cta">
-              {vip.cta} <span aria-hidden>&rarr;</span>
+            <a href={vip.url} data-track="vip_cta_click" className="btn btn-solid vip-ticket-cta">
+              <CtaContent label={vip.cta} />
             </a>
           </>
         )}

@@ -56,11 +56,14 @@ export function RoadmapFile({
   copy,
   prefill,
   defaultOpen = false,
+  onSent,
 }: {
   copy: RoadmapCopy;
   /** The buyer's name and email, from the purchase: so the answers land on the right person. */
   prefill?: { name: string | null; email: string };
   defaultOpen?: boolean;
+  /** Called with the name typed in the form once the answers are stored. */
+  onSent?: (name: string) => void;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const [part, setPart] = useState<1 | 2>(1);
@@ -117,6 +120,7 @@ export function RoadmapFile({
       if (!response.ok) throw new Error(`Roadmap endpoint answered ${response.status}`);
       setStatus("sent");
       track("roadmap_submit");
+      onSent?.(answers.name ?? "");
     } catch {
       setStatus("failed");
     }

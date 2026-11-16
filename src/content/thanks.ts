@@ -112,6 +112,19 @@ export const roadmapPage = {
   eyebrow: "Bootcamp — Creadores Conscientes",
   title: "Completá tu roadmap.",
   lead: "Con tus respuestas creamos tu roadmap estratégico y el mapa de tu alma para que puedas diseñar tus próximos movimientos. Te lo entregamos después del bootcamp.",
+  /** What the page turns into once the roadmap is sent. `{name}` is the first name, when there is one. */
+  done: {
+    eyebrow: "Roadmap recibido",
+    title: "Listo, {name}.",
+    titleNoName: "Listo.",
+    lead: "Ya tenemos tus respuestas. Con ellas creamos tu roadmap estratégico y el mapa de tu alma, y te los entregamos después del bootcamp.",
+    sent: "Enviado",
+    stepTitle: "Entrá a la comunidad de WhatsApp",
+    stepText: "Si todavía no estás en el grupo, entrá ahora: ahí compartimos el link de Zoom y toda la información del evento.",
+    stepBadge: "Último paso",
+    already: "¿Ya estás en el grupo? Entonces no tenés que hacer nada más.",
+    seeYou: "Nos vemos en vivo",
+  },
 };
 
 /** The page the VIP payment link sends to: no upsell, the VIP already bought. */
