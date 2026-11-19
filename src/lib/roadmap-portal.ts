@@ -51,11 +51,44 @@ export interface RoadmapAnswers {
   question: string | null;
 }
 
+/** The buyer's Human Design chart, as the MCE app stores it (`energetic_maps`). */
+export interface HumanDesign {
+  status: "generating" | "ready" | "partial" | "failed";
+  imageUrl: string | null;
+  type: string | null;
+  authority: string | null;
+  profile: string | null;
+  definition: string | null;
+  /** AI reading of the chart; blocks separated by a blank line. */
+  summary: string | null;
+}
+
+/**
+ * The generated roadmap. It follows the bootcamp's outcome: what to say, what to create,
+ * what to sell and what to build next, read through the buyer's design as a player.
+ */
+export interface RoadmapPlan {
+  generatedAt: string;
+  /** One sentence that sums up the buyer's game. */
+  headline: string;
+  startingPoint: { today: string; bottleneck: string };
+  player: { essence: string; strengths: string[]; watchOut: string[] };
+  position: { represent: string; message: string };
+  game: { create: string[]; sell: string[] };
+  /** Three stages of the next 90 days. */
+  route: { label: string; title: string; focus: string; moves: string[] }[];
+  nextMove: string;
+  answer: { question: string; response: string } | null;
+}
+
 export interface Portal {
   email: string;
   name: string | null;
   tier: "general" | "vip";
   roadmap: { submittedAt: string; answers: RoadmapAnswers } | null;
+  /** Not sent by the backend yet: absent means "being prepared". */
+  humanDesign?: HumanDesign | null;
+  plan?: RoadmapPlan | null;
 }
 
 export type PortalResult = { ok: true; portal: Portal } | { ok: false; reason: "unauthorized" | "unavailable" };
