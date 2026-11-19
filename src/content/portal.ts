@@ -39,7 +39,8 @@ export const portal = {
 
     soulTitle: "El mapa de tu alma",
     soulPending: "Lo estamos armando con tus datos de nacimiento.",
-    charts: ["Carta astral", "Diseño Humano", "Kin Maya"],
+    /** Only Human Design for now (product decision, Nov 2026). */
+    charts: ["Diseño Humano"],
     birthTitle: "Tus datos de nacimiento",
     birthDate: "Fecha",
     birthTime: "Hora",
