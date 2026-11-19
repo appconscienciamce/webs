@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { KnotBackground } from "@/components/roadmap/knot-background";
 import { LoginForm } from "@/components/roadmap/login-form";
 import { Win } from "@/components/roadmap/win";
 import { portal } from "@/content/portal";
@@ -20,6 +21,7 @@ export default async function RoadmapLoginPage({
   const { vencida } = await searchParams;
   return (
     <main className="portal portal-center">
+      <KnotBackground />
       <Win file={copy.file} className="login-win">
         <p className="portal-eyebrow">{copy.eyebrow}</p>
         <h1 className="portal-title">{copy.title}</h1>

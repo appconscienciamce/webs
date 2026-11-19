@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { KnotBackground } from "@/components/roadmap/knot-background";
 import { Win } from "@/components/roadmap/win";
 import { useRouteCount } from "@/components/roadmap/route-tracker";
 
@@ -110,6 +111,7 @@ export function PortalShell({
 
   return (
     <div className={`app${drawer ? " has-drawer" : ""}`}>
+      <KnotBackground />
       <header className="app-topbar">
         <button ref={menuRef} type="button" className="app-menu-button" onClick={() => setDrawer(true)} aria-expanded={drawer}>
           <span aria-hidden="true" className="app-burger" />

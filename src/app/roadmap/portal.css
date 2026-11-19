@@ -11,8 +11,10 @@
   --p-faint: rgba(245, 245, 243, 0.58);
   --p-line: var(--glass-line, rgba(255, 255, 255, 0.1));
   --p-card: rgba(255, 255, 255, 0.035);
-  --p-win: #101010;
-  --p-bar: #1b1b1b;
+  /* Glass: the knot turns behind the windows (see "Knot background" below). */
+  --p-win: rgba(14, 14, 14, 0.58);
+  --p-bar: rgba(30, 30, 30, 0.6);
+  --p-glass: blur(18px) saturate(115%);
   --p-gold: #e3c883;
   position: relative;
   min-height: 100dvh;
@@ -30,6 +32,64 @@
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
+  isolation: isolate;
+}
+
+/* ---------- Knot background ---------- */
+
+/*
+ * The ASCII knot sits behind everything inside its own stacking context (`isolation` on the
+ * parent), so content never needs a z-index to stay on top of it. 80×40 characters sized from
+ * the viewport: as tall as most of the screen on desktop, cropped a little on phones.
+ */
+.knot-bg {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+  white-space: pre;
+  font-family: ui-monospace, Menlo, Monaco, Consolas, monospace;
+  font-size: min(2.05vh, 2.3vw);
+  line-height: 1;
+  color: transparent;
+  background: radial-gradient(
+    ellipse 60% 60% at 50% 50%,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(220, 220, 220, 0.38) 45%,
+    rgba(150, 150, 150, 0.16) 80%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+@media (min-width: 901px) {
+  /* Centred on the content column, not on the sidebar. */
+  .app .knot-bg {
+    left: calc(50% + 158px);
+  }
+}
+
+.win,
+.app-sidebar-win,
+.app-pager-button {
+  backdrop-filter: var(--p-glass);
+  -webkit-backdrop-filter: var(--p-glass);
+}
+
+/* Santiago's letters stay solid paper: long texts read better on an opaque page. */
+.win.is-paper {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (max-width: 900px) {
+  .portal {
+    --p-glass: blur(12px);
+  }
 }
 
 .portal :focus-visible {
@@ -291,6 +351,7 @@
   max-width: 1280px;
   margin: 0 auto;
   padding: 20px;
+  isolation: isolate;
 }
 
 .app-topbar,
