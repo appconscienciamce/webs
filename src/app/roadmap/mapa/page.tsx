@@ -11,6 +11,9 @@ import "../portal.css";
 
 export const metadata: Metadata = {
   title: portal.seo.title,
+  description: portal.seo.description,
+  openGraph: { title: portal.seo.title, description: portal.seo.description },
+  twitter: { title: portal.seo.title, description: portal.seo.description },
   robots: { index: false, follow: false },
 };
 
@@ -28,7 +31,7 @@ export default async function RoadmapMapPage() {
       <main className="portal portal-center">
         <Win file="error.txt" className="login-win">
           <p className="portal-lead">{copy.unavailable}</p>
-          <Link href="/roadmap/mapa" className="portal-submit">
+          <Link href="/roadmap/mapa" className="btn btn-primary">
             {copy.retry}
           </Link>
         </Win>
@@ -42,7 +45,7 @@ export default async function RoadmapMapPage() {
         portal={result.portal}
         footer={
           <form action={logout}>
-            <button type="submit" className="portal-link">
+            <button type="submit" className="btn btn-ghost">
               {copy.logout}
             </button>
           </form>

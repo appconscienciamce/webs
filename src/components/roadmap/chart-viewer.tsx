@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 function isPdf(url: string): boolean {
   try {
@@ -11,9 +11,9 @@ function isPdf(url: string): boolean {
 }
 
 /**
- * The buyer's real Human Design chart, exactly as the MCE app generated it: an image with a
+ * The buyer's real Human Design chart, exactly as the MCE app generated it: a large image with a
  * full-screen view, or a PDF with an "open" button (and an inline preview on wide screens).
- * With no chart yet it shows nothing: the caller explains the state in text. Never a stand-in drawing.
+ * If the file can't be loaded it says so in text. Never a stand-in drawing.
  */
 export function ChartViewer({
   imageUrl,
@@ -23,6 +23,7 @@ export function ChartViewer({
   openPdfLabel,
   pdfTitle,
   pdfFallback,
+  missingLabel,
 }: {
   imageUrl: string;
   alt: string;
@@ -31,8 +32,11 @@ export function ChartViewer({
   openPdfLabel: string;
   pdfTitle: string;
   pdfFallback: string;
+  /** Shown when the image fails to load. */
+  missingLabel: string;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [failed, setFailed] = useState(false);
 
   if (isPdf(imageUrl)) {
     return (
@@ -40,18 +44,29 @@ export function ChartViewer({
         <object data={`${imageUrl}#toolbar=0&navpanes=0&view=FitH`} type="application/pdf" title={pdfTitle} className="chart-pdf">
           <p className="chart-pdf-fallback">{pdfFallback}</p>
         </object>
-        <a href={imageUrl} target="_blank" rel="noopener noreferrer" className="portal-submit chart-open">
+        <a href={imageUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary chart-open">
           {openPdfLabel}
         </a>
       </div>
     );
   }
 
+  if (failed) {
+    return (
+      <div className="portal-card chart-empty" role="status">
+        <p className="portal-status">
+          <span className="portal-dot" aria-hidden="true" />
+          {missingLabel}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="chart">
-      <button type="button" className="chart-frame" onClick={() => dialogRef.current?.showModal()}>
-        {/* External chart image from the MCE app's provider: plain img, no Next optimizer. */}
-        <img src={imageUrl} alt={alt} loading="lazy" />
+      <button type="button" className="chart-frame" onClick={() => dialogRef.current?.showModal()} aria-label={zoomLabel}>
+        {/* Chart image from the MCE app's provider (or the demo file): plain img, no Next optimizer. */}
+        <img src={imageUrl} alt={alt} onError={() => setFailed(true)} />
         <span className="chart-zoom">{zoomLabel}</span>
       </button>
       <dialog
@@ -63,7 +78,7 @@ export function ChartViewer({
       >
         <img src={imageUrl} alt={alt} />
         <form method="dialog">
-          <button type="submit" className="portal-link">
+          <button type="submit" className="btn btn-secondary">
             {closeLabel}
           </button>
         </form>

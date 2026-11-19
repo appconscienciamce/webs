@@ -3,7 +3,7 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { KnotBackground } from "@/components/roadmap/knot-background";
 import { Win } from "@/components/roadmap/win";
-import { useRouteCount } from "@/components/roadmap/route-tracker";
+import { RouteMeter, type RouteCopy } from "@/components/roadmap/route-tracker";
 
 export interface ShellSection {
   id: string;
@@ -23,26 +23,10 @@ interface ShellCopy {
   sections: string;
   windowTitle: string;
   routeTitle: string;
-  /** Template with {done} and {total}. */
-  routeProgress: string;
-}
-
-function RouteMeter({ storageKey, total, copy }: { storageKey: string; total: number; copy: ShellCopy }) {
-  const count = Math.min(useRouteCount(storageKey), total);
-  const label = copy.routeProgress.replace("{done}", String(count)).replace("{total}", String(total));
-  return (
-    <div className="app-meter">
-      <p className="app-meter-title">{copy.routeTitle}</p>
-      <div className="app-meter-track" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={count} aria-label={label}>
-        <div style={{ width: `${total ? (count / total) * 100 : 0}%` }} />
-      </div>
-      <p className="app-meter-label">{label}</p>
-    </div>
-  );
 }
 
 /**
- * The portal as an app: a sidebar window with the sections and one section on screen at a time.
+ * The portal as an app: a sidebar panel flush to the left edge with the sections and one section on screen at a time.
  * The open section lives in the URL hash, so reload and the back button keep the place.
  * On phones the sidebar is a drawer behind a menu button.
  */
@@ -59,8 +43,8 @@ export function PortalShell({
   person: ReactNode;
   footer: ReactNode;
   copy: ShellCopy;
-  /** Where the 30-day progress is saved and how many moves there are, for the sidebar meter. */
-  route?: { storageKey: string; total: number };
+  /** Where the 30-day progress is saved and how many days there are, for the sidebar meter. */
+  route?: { storageKey: string; total: number; copy: RouteCopy };
 }) {
   const [active, setActive] = useState(sections[0]?.id ?? "");
   const [drawer, setDrawer] = useState(false);
@@ -141,7 +125,7 @@ export function PortalShell({
           <div className="app-sidebar-body">
             <p className="app-brand">{brand}</p>
             <div className="app-person">{person}</div>
-            {route && route.total > 0 && <RouteMeter storageKey={route.storageKey} total={route.total} copy={copy} />}
+            {route && route.total > 0 && <RouteMeter storageKey={route.storageKey} total={route.total} copy={route.copy} title={copy.routeTitle} />}
             <nav aria-label={copy.sections}>
               <ol className="app-nav">
                 {sections.map((section) => (

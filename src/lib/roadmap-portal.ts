@@ -71,18 +71,21 @@ export interface RoadmapPlan {
   generatedAt: string;
   /** One sentence that sums up the buyer's game. */
   headline: string;
-  /** Santiago's opening letter, first person, 2-3 short paragraphs separated by a blank line. */
+  /** Opening note to the buyer, second person, 2-3 short paragraphs separated by a blank line. No author. */
   opening: string;
   startingPoint: { today: string; bottleneck: string };
-  /** `reading`: how Santiago reads their Human Design, first person, 1-2 paragraphs. */
+  /** `reading`: what their Human Design means for their business, second person, 1-2 paragraphs. */
   player: { essence: string; reading: string; strengths: string[]; watchOut: string[] };
   position: { represent: string; message: string };
   game: { create: string[]; sell: string[] };
-  /** The next 30 days, one stage per week (four). */
-  route: { label: string; title: string; focus: string; moves: string[] }[];
+  /** 30 days, one action per day. `weeks` groups days 1-7, 8-14, 15-21, 22-30. Day number = index + 1. */
+  route: {
+    weeks: { title: string; focus: string }[];
+    days: { title: string; action: string; minutes: number }[];
+  };
   nextMove: string;
   answer: { question: string; response: string } | null;
-  /** Santiago's closing words, first person, one short paragraph. */
+  /** Closing words, second person, one short paragraph. No signature. */
   closing: string;
 }
 

@@ -7,6 +7,9 @@ import "../portal.css";
 
 export const metadata: Metadata = {
   title: portal.seo.title,
+  description: portal.seo.description,
+  openGraph: { title: portal.seo.title, description: portal.seo.description },
+  twitter: { title: portal.seo.title, description: portal.seo.description },
   robots: { index: false, follow: false },
 };
 

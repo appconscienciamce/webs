@@ -36,7 +36,7 @@ export function LoginForm({ expired }: { expired: boolean }) {
           {message}
         </p>
       )}
-      <button type="submit" className="portal-submit" disabled={pending}>
+      <button type="submit" className="btn btn-primary" disabled={pending}>
         {pending ? copy.sending : copy.submit}
       </button>
     </form>

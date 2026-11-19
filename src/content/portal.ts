@@ -3,7 +3,10 @@
  * Buyers enter with the email of their purchase, no password (product decision, Nov 2026).
  */
 export const portal = {
-  seo: { title: "Tu roadmap — Creadores Conscientes" },
+  seo: {
+    title: "Tu roadmap — Creadores Conscientes",
+    description: "Tu roadmap personal de 30 días y el mapa de tu alma.",
+  },
 
   login: {
     file: "entrar.txt",
@@ -64,8 +67,6 @@ export const portal = {
       sections: "Secciones",
       windowTitle: "mi-roadmap.app",
       routeTitle: "Tu ruta de 30 días",
-      /** {done} and {total} are filled in by the client component (functions can't cross to it). */
-      routeProgress: "{done} de {total} jugadas",
     },
     /** File name shown in each section's window bar, like the landing's desktop. */
     files: {
@@ -79,11 +80,10 @@ export const portal = {
     },
     home: {
       kicker: "Tu roadmap y el mapa de tu alma",
-      routeTeaser: (weeks: number, moves: number) => `${weeks} semanas · ${moves} jugadas`,
-      letterFile: "carta.txt",
-      letterSignature: "Santiago",
-      letterAuthor: "Santiago Gómez",
+      routeTeaser: "30 días · una acción por día",
+      introTitle: "Para vos",
       tilesTitle: "Tu roadmap, sección por sección",
+      cta: "Ver mis 30 días",
     },
     start: { kicker: "01 · Punto de partida", title: "Dónde estás hoy", today: "Hoy", bottleneck: "Lo que te frena" },
     player: {
@@ -94,15 +94,15 @@ export const portal = {
       pending: "Estamos generando tu carta de Diseño Humano con tus datos de nacimiento. Cuando esté lista, aparece acá.",
       failed: "No pudimos generar tu carta con estos datos. El equipo la va a revisar a mano.",
       noChart: "Tu carta todavía no está disponible. Apenas esté, la ves acá.",
-      zoom: "Ver la carta completa",
+      zoom: "Ver en pantalla completa",
+      chartMissingDemo: "Poné la imagen de una carta real en public/demo/carta-demo.png",
       close: "Cerrar",
       chartAlt: "Tu carta de Diseño Humano",
       chartFile: "mi-carta",
       openPdf: "Abrir mi carta (PDF)",
       pdfTitle: "Tu carta de Diseño Humano en PDF",
       pdfFallback: "Tu navegador no muestra el PDF acá. Abrilo con el botón.",
-      readingFile: "lectura.txt",
-      readingBy: "Cómo la leo yo",
+      readingTitle: "Qué significa para tu negocio",
       stats: { type: "Tipo", authority: "Autoridad", profile: "Perfil", definition: "Definición" },
       strategy: "Tu estrategia",
       signature: "Cuando vas bien",
@@ -115,13 +115,37 @@ export const portal = {
     position: { kicker: "03 · Qué decir", title: "Tu posición", represent: "Lo que tu nombre tiene que representar", message: "Tu mensaje central" },
     game: { kicker: "04 · Qué crear y qué vender", title: "Tu juego", create: "Qué crear", sell: "Qué vender" },
     route: {
-      kicker: "05 · Qué construir a continuación",
-      title: "Tus próximos 30 días",
-      lead: "Una semana a la vez. Marcá cada jugada cuando la hagas: tu avance queda guardado en este dispositivo.",
-      /** {done} and {total} are filled in by the client component (functions can't cross to it). */
-      progress: "{done} de {total} jugadas",
+      kicker: "05 · Una acción por día",
+      title: "Tus 30 días",
+      lead: "Una acción chica por día. Hacela a tu ritmo: el día de hoy es el primero que todavía no marcaste. Tu avance queda guardado en este dispositivo.",
+      /** Placeholders ({n}, {total}, {done}) are filled in by the client component. */
+      progress: "{done} de {total} días",
+      todayLabel: "Hoy",
+      dayOf: "Día {n} de {total}",
+      minutes: "{n} min",
+      didIt: "Lo hice",
+      celebrate: "¡Día {n} hecho!",
+      undo: "Deshacer",
+      doneState: "Hecho",
+      pending: "Pendiente",
+      today: "Hoy",
+      weekLabel: "Semana {n}",
+      weekDone: "Semana completa",
+      weekProgress: "{done}/{total}",
+      day: "Día {n}",
+      close: "Cerrar",
+      open: "Abrir día {n}",
+      streak: "Racha: {n} días",
+      streakOne: "Racha: 1 día",
+      seeRoute: "Ver todos los días",
+      seeToday: "Ir a hoy",
+      finishedTitle: "30/30",
+      finishedText: "Completaste tus 30 días. Mirá todo lo que hiciste y elegí tu próxima jugada.",
+      finishedCta: "Ver el recorrido",
+      emptyTitle: "Tu ruta todavía no está lista",
+      emptyText: "Cuando esté preparado tu roadmap, acá vas a ver una acción por día.",
     },
-    closingFile: "para-despedirme.txt",
+    closingTitle: "Para cerrar",
     nextMove: "Tu próxima jugada",
     answerTitle: "Tu pregunta",
   },
