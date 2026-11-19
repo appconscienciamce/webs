@@ -36,11 +36,9 @@ export const portal = {
     noAnswersCta: "Completar mis respuestas",
     noAnswersHref: "/roadmap",
     answersTitle: "Tus respuestas",
+    answersKicker: "Tu punto de partida, con tus palabras",
+    answersLead: "Lo que nos contaste antes del bootcamp. Con esto armamos tu roadmap.",
 
-    soulTitle: "El mapa de tu alma",
-    soulPending: "Lo estamos armando con tus datos de nacimiento.",
-    /** Only Human Design for now (product decision, Nov 2026). */
-    charts: ["Diseño Humano"],
     birthTitle: "Tus datos de nacimiento",
     birthDate: "Fecha",
     birthTime: "Hora",
@@ -49,17 +47,23 @@ export const portal = {
 
     demoBanner: "Vista de prueba con datos de ejemplo. No es el roadmap de nadie.",
     nav: {
+      home: "Inicio",
       start: "Punto de partida",
       player: "Tu jugador",
       position: "Tu posición",
       game: "Tu juego",
-      route: "Tu ruta",
-      roadmap: "Tu roadmap",
+      route: "Tus 30 días",
+      answers: "Tus respuestas",
     },
-    headlineKicker: "Tu jugada",
+    shell: { menu: "Menú", close: "Cerrar", previous: "Anterior", next: "Siguiente", sections: "Secciones" },
+    home: {
+      kicker: "Tu roadmap y el mapa de tu alma",
+      routeTeaser: (weeks: number, moves: number) => `${weeks} semanas · ${moves} jugadas`,
+    },
     start: { kicker: "01 · Punto de partida", title: "Dónde estás hoy", today: "Hoy", bottleneck: "Lo que te frena" },
     player: {
       kicker: "02 · El mapa de tu alma",
+      kickerAlone: "01 · El mapa de tu alma",
       title: "Tu diseño de jugador",
       lead: "Tu Diseño Humano leído como un manual de juego: cómo decidís, cómo generás energía y dónde te perdés.",
       pending: "Estamos generando tu carta de Diseño Humano con tus datos de nacimiento.",
@@ -80,8 +84,8 @@ export const portal = {
     game: { kicker: "04 · Qué crear y qué vender", title: "Tu juego", create: "Qué crear", sell: "Qué vender" },
     route: {
       kicker: "05 · Qué construir a continuación",
-      title: "Tu ruta de 90 días",
-      lead: "Marcá cada jugada cuando la hagas. Tu avance queda guardado en este dispositivo.",
+      title: "Tus próximos 30 días",
+      lead: "Una semana a la vez. Marcá cada jugada cuando la hagas: tu avance queda guardado en este dispositivo.",
       /** {done} and {total} are filled in by the client component (functions can't cross to it). */
       progress: "{done} de {total} jugadas",
     },

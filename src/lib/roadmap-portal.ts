@@ -75,7 +75,7 @@ export interface RoadmapPlan {
   player: { essence: string; strengths: string[]; watchOut: string[] };
   position: { represent: string; message: string };
   game: { create: string[]; sell: string[] };
-  /** Three stages of the next 90 days. */
+  /** The next 30 days, one stage per week (four). */
   route: { label: string; title: string; focus: string; moves: string[] }[];
   nextMove: string;
   answer: { question: string; response: string } | null;

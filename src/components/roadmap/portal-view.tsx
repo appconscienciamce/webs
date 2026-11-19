@@ -1,57 +1,61 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ChartViewer } from "@/components/roadmap/chart-viewer";
-import { Reveal } from "@/components/roadmap/reveal";
+import { PortalShell, type ShellSection } from "@/components/roadmap/portal-shell";
 import { RouteTracker } from "@/components/roadmap/route-tracker";
-import { type NavItem, SectionNav } from "@/components/roadmap/section-nav";
 import { portal as content } from "@/content/portal";
 import { authorityMeaning, definitionMeaning, profileLines, typeKey } from "@/lib/human-design";
 import type { HumanDesign, Portal, RoadmapAnswers, RoadmapPlan } from "@/lib/roadmap-portal";
 
 const copy = content.map;
 
-/** Everything a buyer sees inside: hero, sticky menu, soul map, roadmap and their answers. */
-export function PortalView({ portal, demo = false }: { portal: Portal; demo?: boolean }) {
+/** Everything a buyer sees inside, as an app: one section at a time, chosen in the sidebar. */
+export function PortalView({ portal, footer }: { portal: Portal; footer: ReactNode }) {
   const plan = portal.plan ?? null;
   const answers = portal.roadmap?.answers ?? null;
+  const humanDesign = portal.humanDesign ?? null;
 
-  const nav: NavItem[] = plan
-    ? [
-        { id: "partida", label: copy.nav.start },
-        { id: "jugador", label: copy.nav.player },
-        { id: "posicion", label: copy.nav.position },
-        { id: "juego", label: copy.nav.game },
-        { id: "ruta", label: copy.nav.route },
-      ]
-    : [
-        { id: "jugador", label: copy.nav.player },
-        { id: "roadmap", label: copy.nav.roadmap },
-      ];
+  const sections: ShellSection[] = [
+    { id: "inicio", mark: "◎", label: copy.nav.home, content: <HomeSection portal={portal} plan={plan} /> },
+  ];
+  if (plan) {
+    sections.push({ id: "partida", mark: "01", label: copy.nav.start, content: <StartSection plan={plan} /> });
+  }
+  sections.push({
+    id: "jugador",
+    mark: plan ? "02" : "01",
+    label: copy.nav.player,
+    content: <PlayerSection humanDesign={humanDesign} plan={plan} answers={answers} />,
+  });
+  if (plan) {
+    sections.push(
+      { id: "posicion", mark: "03", label: copy.nav.position, content: <PositionSection plan={plan} /> },
+      { id: "juego", mark: "04", label: copy.nav.game, content: <GameSection plan={plan} /> },
+      {
+        id: "ruta",
+        mark: "05",
+        label: copy.nav.route,
+        content: <RouteSection plan={plan} storageKey={`${portal.email}:${plan.generatedAt}`} />,
+      },
+    );
+  }
+  if (answers) {
+    sections.push({ id: "respuestas", mark: "··", label: copy.nav.answers, content: <AnswersSection answers={answers} /> });
+  }
 
   return (
-    <>
-      {demo && <p className="portal-demo">{copy.demoBanner}</p>}
-
-      <section className="portal-hero">
-        <h1 className="portal-title">{copy.greeting(portal.name)}</h1>
-        {plan ? (
-          <>
-            <p className="portal-kicker">{copy.headlineKicker}</p>
-            <p className="portal-headline">{plan.headline}</p>
-          </>
-        ) : (
-          <p className="portal-lead">{copy.lead}</p>
-        )}
-        {portal.tier === "vip" && <p className="portal-badge">{copy.vip}</p>}
-      </section>
-
-      <SectionNav items={nav} />
-
-      {plan && <StartSection plan={plan} />}
-      <PlayerSection humanDesign={portal.humanDesign ?? null} plan={plan} answers={answers} />
-      {plan ? <PlanSections plan={plan} storageKey={`${portal.email}:${plan.generatedAt}`} /> : <PendingRoadmap hasAnswers={!!answers} />}
-
-      {answers && <AnswersSection answers={answers} />}
-    </>
+    <PortalShell
+      sections={sections}
+      brand={copy.eyebrow}
+      person={
+        <>
+          <p className="app-person-name">{portal.name ?? portal.email}</p>
+          {portal.tier === "vip" && <p className="portal-badge">{copy.vip}</p>}
+        </>
+      }
+      footer={footer}
+      copy={copy.shell}
+    />
   );
 }
 
@@ -59,18 +63,96 @@ function SectionHead({ kicker, title, lead }: { kicker: string; title: string; l
   return (
     <header className="portal-section-head">
       <p className="portal-kicker">{kicker}</p>
-      <h2 className="portal-heading">{title}</h2>
+      <h1 className="portal-heading">{title}</h1>
       {lead && <p className="portal-lead">{lead}</p>}
     </header>
+  );
+}
+
+function HomeSection({ portal, plan }: { portal: Portal; plan: RoadmapPlan | null }) {
+  const hd = portal.humanDesign;
+  const moves = plan?.route.reduce((sum, week) => sum + week.moves.length, 0) ?? 0;
+  const cards = plan
+    ? [
+        { id: "partida", mark: "01", title: copy.nav.start, text: plan.startingPoint.bottleneck },
+        {
+          id: "jugador",
+          mark: "02",
+          title: copy.nav.player,
+          text: [hd?.type, hd?.authority, hd?.profile].filter(Boolean).join(" · ") || plan.player.essence,
+        },
+        { id: "posicion", mark: "03", title: copy.nav.position, text: plan.position.represent },
+        { id: "juego", mark: "04", title: copy.nav.game, text: plan.game.create[0] ?? "" },
+        { id: "ruta", mark: "05", title: copy.nav.route, text: copy.home.routeTeaser(plan.route.length, moves) },
+      ]
+    : [];
+
+  return (
+    <>
+      <header className="portal-section-head">
+        <p className="portal-kicker">{copy.home.kicker}</p>
+        <h1 className="portal-title">{copy.greeting(portal.name)}</h1>
+        {plan ? <p className="portal-headline">{plan.headline}</p> : <p className="portal-lead">{copy.lead}</p>}
+      </header>
+
+      {plan ? (
+        <>
+          <article className="portal-card portal-next">
+            <p className="portal-card-label">{copy.nextMove}</p>
+            <p className="portal-quote">{plan.nextMove}</p>
+          </article>
+          <ul className="portal-tiles">
+            {cards.map((card) => (
+              <li key={card.id}>
+                <a href={`#${card.id}`} className="portal-tile">
+                  <span className="portal-tile-mark">{card.mark}</span>
+                  <strong>{card.title}</strong>
+                  <span className="portal-tile-text">{card.text}</span>
+                  <span className="portal-tile-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {plan.answer && (
+            <article className="portal-card">
+              <p className="portal-card-label">{copy.answerTitle}</p>
+              <p className="portal-card-question">{plan.answer.question}</p>
+              <p className="portal-card-text">{plan.answer.response}</p>
+            </article>
+          )}
+        </>
+      ) : (
+        <article className="portal-card">
+          {portal.roadmap ? (
+            <>
+              <p className="portal-status">
+                <span className="portal-dot" aria-hidden="true" />
+                {copy.preparing}
+              </p>
+              <p className="portal-card-text">{copy.roadmapPending}</p>
+            </>
+          ) : (
+            <>
+              <p className="portal-card-text">{copy.noAnswers}</p>
+              <Link href={copy.noAnswersHref} className="portal-submit">
+                {copy.noAnswersCta}
+              </Link>
+            </>
+          )}
+        </article>
+      )}
+    </>
   );
 }
 
 function StartSection({ plan }: { plan: RoadmapPlan }) {
   const c = copy.start;
   return (
-    <section id="partida" className="portal-section">
+    <>
       <SectionHead kicker={c.kicker} title={c.title} />
-      <Reveal className="portal-split">
+      <div className="portal-split">
         <article className="portal-card">
           <p className="portal-card-label">{c.today}</p>
           <p className="portal-card-text">{plan.startingPoint.today}</p>
@@ -79,8 +161,8 @@ function StartSection({ plan }: { plan: RoadmapPlan }) {
           <p className="portal-card-label">{c.bottleneck}</p>
           <p className="portal-card-text">{plan.startingPoint.bottleneck}</p>
         </article>
-      </Reveal>
-    </section>
+      </div>
+    </>
   );
 }
 
@@ -110,9 +192,9 @@ function PlayerSection({
   const reading = humanDesign?.summary?.split(/\n\s*\n/).filter(Boolean) ?? [];
 
   return (
-    <section id="jugador" className="portal-section">
-      <SectionHead kicker={c.kicker} title={c.title} lead={c.lead} />
-      <Reveal className="portal-player">
+    <>
+      <SectionHead kicker={plan ? c.kicker : c.kickerAlone} title={c.title} lead={c.lead} />
+      <div className="portal-player">
         <div className="portal-player-chart">
           <ChartViewer
             imageUrl={ready ? humanDesign.imageUrl : null}
@@ -160,10 +242,10 @@ function PlayerSection({
             )}
           </div>
         )}
-      </Reveal>
+      </div>
 
       {plan && (
-        <Reveal className="portal-split">
+        <div className="portal-split">
           <article className="portal-card is-wide">
             <p className="portal-card-label">{c.essence}</p>
             <p className="portal-quote">{plan.player.essence}</p>
@@ -184,20 +266,18 @@ function PlayerSection({
               ))}
             </ul>
           </article>
-        </Reveal>
+        </div>
       )}
 
       {ready && reading.length > 0 && (
-        <Reveal>
-          <details className="portal-card portal-reading" open={!plan}>
-            <summary>{c.reading}</summary>
-            {reading.map((block) => (
-              <p key={block}>{block}</p>
-            ))}
-          </details>
-        </Reveal>
+        <details className="portal-card portal-reading" open={!plan}>
+          <summary>{c.reading}</summary>
+          {reading.map((block) => (
+            <p key={block}>{block}</p>
+          ))}
+        </details>
       )}
-    </section>
+    </>
   );
 }
 
@@ -230,112 +310,75 @@ function BirthData({ answers }: { answers: RoadmapAnswers }) {
   );
 }
 
-function PlanSections({ plan, storageKey }: { plan: RoadmapPlan; storageKey: string }) {
+function PositionSection({ plan }: { plan: RoadmapPlan }) {
   return (
     <>
-      <section id="posicion" className="portal-section">
-        <SectionHead kicker={copy.position.kicker} title={copy.position.title} />
-        <Reveal className="portal-split">
-          <article className="portal-card is-wide">
-            <p className="portal-card-label">{copy.position.represent}</p>
-            <p className="portal-quote">{plan.position.represent}</p>
-          </article>
-          <article className="portal-card is-wide is-light">
-            <p className="portal-card-label">{copy.position.message}</p>
-            <p className="portal-quote">«{plan.position.message}»</p>
-          </article>
-        </Reveal>
-      </section>
-
-      <section id="juego" className="portal-section">
-        <SectionHead kicker={copy.game.kicker} title={copy.game.title} />
-        <Reveal className="portal-split">
-          <article className="portal-card">
-            <p className="portal-card-label">{copy.game.create}</p>
-            <ol className="portal-list is-numbered">
-              {plan.game.create.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ol>
-          </article>
-          <article className="portal-card">
-            <p className="portal-card-label">{copy.game.sell}</p>
-            <ol className="portal-list is-numbered">
-              {plan.game.sell.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ol>
-          </article>
-        </Reveal>
-      </section>
-
-      <section id="ruta" className="portal-section">
-        <SectionHead kicker={copy.route.kicker} title={copy.route.title} lead={copy.route.lead} />
-        <RouteTracker stages={plan.route} storageKey={storageKey} progressLabel={copy.route.progress} />
-        <Reveal>
-          <article className="portal-card portal-next">
-            <p className="portal-card-label">{copy.nextMove}</p>
-            <p className="portal-quote">{plan.nextMove}</p>
-          </article>
-        </Reveal>
-        {plan.answer && (
-          <Reveal>
-            <article className="portal-card">
-              <p className="portal-card-label">{copy.answerTitle}</p>
-              <p className="portal-card-question">{plan.answer.question}</p>
-              <p className="portal-card-text">{plan.answer.response}</p>
-            </article>
-          </Reveal>
-        )}
-      </section>
+      <SectionHead kicker={copy.position.kicker} title={copy.position.title} />
+      <div className="portal-split">
+        <article className="portal-card is-wide">
+          <p className="portal-card-label">{copy.position.represent}</p>
+          <p className="portal-quote">{plan.position.represent}</p>
+        </article>
+        <article className="portal-card is-wide is-light">
+          <p className="portal-card-label">{copy.position.message}</p>
+          <p className="portal-quote">«{plan.position.message}»</p>
+        </article>
+      </div>
     </>
   );
 }
 
-function PendingRoadmap({ hasAnswers }: { hasAnswers: boolean }) {
+function GameSection({ plan }: { plan: RoadmapPlan }) {
   return (
-    <section id="roadmap" className="portal-section">
-      <SectionHead kicker="01" title={copy.roadmapTitle} />
-      <article className="portal-card">
-        {hasAnswers ? (
-          <>
-            <p className="portal-status">
-              <span className="portal-dot" aria-hidden="true" />
-              {copy.preparing}
-            </p>
-            <p className="portal-card-text">{copy.roadmapPending}</p>
-          </>
-        ) : (
-          <>
-            <p className="portal-card-text">{copy.noAnswers}</p>
-            <Link href={copy.noAnswersHref} className="portal-submit">
-              {copy.noAnswersCta}
-            </Link>
-          </>
-        )}
-      </article>
-    </section>
+    <>
+      <SectionHead kicker={copy.game.kicker} title={copy.game.title} />
+      <div className="portal-split">
+        <article className="portal-card">
+          <p className="portal-card-label">{copy.game.create}</p>
+          <ol className="portal-list is-numbered">
+            {plan.game.create.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ol>
+        </article>
+        <article className="portal-card">
+          <p className="portal-card-label">{copy.game.sell}</p>
+          <ol className="portal-list is-numbered">
+            {plan.game.sell.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ol>
+        </article>
+      </div>
+    </>
+  );
+}
+
+function RouteSection({ plan, storageKey }: { plan: RoadmapPlan; storageKey: string }) {
+  return (
+    <>
+      <SectionHead kicker={copy.route.kicker} title={copy.route.title} lead={copy.route.lead} />
+      <RouteTracker stages={plan.route} storageKey={storageKey} progressLabel={copy.route.progress} />
+    </>
   );
 }
 
 function AnswersSection({ answers }: { answers: RoadmapAnswers }) {
   return (
-    <section className="portal-section">
-      <details className="portal-card portal-answers">
-        <summary>{copy.answersTitle}</summary>
-        <dl>
-          {content.answers.map(([key, label]) => {
-            const value = answers[key];
-            if (!value) return null;
-            return (
-              <div key={key} className="portal-answer">
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            );
-          })}
-        </dl>
-      </details>
-    </section>
+    <>
+      <SectionHead kicker={copy.answersKicker} title={copy.answersTitle} lead={copy.answersLead} />
+      <dl className="portal-card portal-answers">
+        {content.answers.map(([key, label]) => {
+          const value = answers[key];
+          if (!value) return null;
+          return (
+            <div key={key} className="portal-answer">
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          );
+        })}
+      </dl>
+    </>
   );
 }
