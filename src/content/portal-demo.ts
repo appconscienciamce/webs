@@ -20,7 +20,8 @@ export const demoPortal: Portal = {
       namePurpose:
         "Quiero que mi nombre represente liderazgo con calma. Hoy mi marca se ve como una coach más, no transmite la profundidad de lo que hago.",
       bottleneck: "No sé qué comunicar todos los días y termino copiando formatos que no son míos.",
-      transformation90: "Tener una oferta clara y vender el programa grupal sin depender de las sesiones 1 a 1.",      clarity: "Saber qué decir y a quién, sin sentir que me disfrazo.",
+      transformation90: "Tener una oferta clara y vender el programa grupal sin depender de las sesiones 1 a 1.",
+      clarity: "Saber qué decir y a quién, sin sentir que me disfrazo.",
       whyBought: "La frase de que es más fácil parecer una autoridad que serlo.",
       question: "¿Cómo paso de sesiones sueltas a un programa que se venda solo?",
     },
@@ -38,12 +39,18 @@ export const demoPortal: Portal = {
   plan: {
     generatedAt: "2026-11-19T12:00:00.000Z",
     headline: "Tu juego no es parecer una líder más: es mostrar cómo liderás con calma en medio del caos real.",
+    opening:
+      "Martina, leí tus respuestas una por una. Y lo primero que vi es que ya no sos una coach más: sos alguien que sostiene procesos difíciles sin perder el centro. Eso no se enseña en un curso, y casi nadie lo comunica.\n\nPor eso armé este roadmap de otra manera. No te voy a decir que copies formatos ni que publiques todos los días. Te voy a mostrar cuál es tu juego, qué decir con tu nombre y qué hacer en las próximas cuatro semanas.\n\nLeelo con calma y andá sección por sección. Si algo no te resuena en el cuerpo, descartalo: el que decide sos vos.",
+    closing:
+      "Martina, el roadmap termina acá, pero tu camino recién empieza. No hace falta que hagas todo: elegí una jugada, hacela esta semana y volvé a marcarla acá. Cuando lo hagas, ya vas a estar más cerca de lo que imaginás. Confío en que lo vas a lograr.",
     startingPoint: {
       today: "Facturás entre USD 2.000 y 3.000 al mes, casi todo con sesiones 1 a 1. Tu tiempo es el techo.",
       bottleneck: "Comunicás con formatos prestados, y eso tapa tu diferencial: la calma con la que sostenés procesos difíciles.",
     },
     player: {
       essence: "Una constructora rápida que aprende haciendo y enseña desde lo que probó en carne propia.",
+      reading:
+        "Mirando tu carta, lo que más me llama la atención es la mezcla: sos Generadora Manifestante, o sea que tenés energía para construir y a la vez ganas de ir rápido. Tu autoridad sacral te dice la verdad en el cuerpo, antes de que la mente arme el argumento.\n\nMi consejo es simple: no decidas desde la cabeza lo que el cuerpo ya respondió. Probá, sentí qué te prende y quedate con eso. Tu perfil 3/5 hace que aprendas equivocándote, y eso, contado bien, es tu mejor contenido.",
       strengths: [
         "Tu respuesta sacral: sabés en el cuerpo qué cliente y qué proyecto son para vos.",
         "Velocidad para probar formatos y quedarte con el que funciona.",

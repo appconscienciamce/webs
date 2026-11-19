@@ -1,8 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChartViewer } from "@/components/roadmap/chart-viewer";
 import { PortalShell, type ShellSection } from "@/components/roadmap/portal-shell";
 import { RouteTracker } from "@/components/roadmap/route-tracker";
+import { Win } from "@/components/roadmap/win";
 import { portal as content } from "@/content/portal";
 import { authorityMeaning, definitionMeaning, profileLines, typeKey } from "@/lib/human-design";
 import type { HumanDesign, Portal, RoadmapAnswers, RoadmapPlan } from "@/lib/roadmap-portal";
@@ -15,32 +17,35 @@ export function PortalView({ portal, footer }: { portal: Portal; footer: ReactNo
   const answers = portal.roadmap?.answers ?? null;
   const humanDesign = portal.humanDesign ?? null;
 
+  const storageKey = plan ? `${portal.email}:${plan.generatedAt}` : "";
   const sections: ShellSection[] = [
-    { id: "inicio", mark: "◎", label: copy.nav.home, content: <HomeSection portal={portal} plan={plan} /> },
+    { id: "inicio", mark: "◎", label: copy.nav.home, file: copy.files.inicio, content: <HomeSection portal={portal} plan={plan} /> },
   ];
   if (plan) {
-    sections.push({ id: "partida", mark: "01", label: copy.nav.start, content: <StartSection plan={plan} /> });
+    sections.push({ id: "partida", mark: "01", label: copy.nav.start, file: copy.files.partida, content: <StartSection plan={plan} /> });
   }
   sections.push({
     id: "jugador",
     mark: plan ? "02" : "01",
     label: copy.nav.player,
+    file: copy.files.jugador,
     content: <PlayerSection humanDesign={humanDesign} plan={plan} answers={answers} />,
   });
   if (plan) {
     sections.push(
-      { id: "posicion", mark: "03", label: copy.nav.position, content: <PositionSection plan={plan} /> },
-      { id: "juego", mark: "04", label: copy.nav.game, content: <GameSection plan={plan} /> },
+      { id: "posicion", mark: "03", label: copy.nav.position, file: copy.files.posicion, content: <PositionSection plan={plan} /> },
+      { id: "juego", mark: "04", label: copy.nav.game, file: copy.files.juego, content: <GameSection plan={plan} /> },
       {
         id: "ruta",
         mark: "05",
         label: copy.nav.route,
-        content: <RouteSection plan={plan} storageKey={`${portal.email}:${plan.generatedAt}`} />,
+        file: copy.files.ruta,
+        content: <RouteSection plan={plan} storageKey={storageKey} />,
       },
     );
   }
   if (answers) {
-    sections.push({ id: "respuestas", mark: "··", label: copy.nav.answers, content: <AnswersSection answers={answers} /> });
+    sections.push({ id: "respuestas", mark: "··", label: copy.nav.answers, file: copy.files.respuestas, content: <AnswersSection answers={answers} /> });
   }
 
   return (
@@ -55,7 +60,38 @@ export function PortalView({ portal, footer }: { portal: Portal; footer: ReactNo
       }
       footer={footer}
       copy={copy.shell}
+      route={plan ? { storageKey, total: plan.route.reduce((sum, week) => sum + week.moves.length, 0) } : undefined}
     />
+  );
+}
+
+const paragraphs = (text: string | null | undefined) => text?.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) ?? [];
+
+/** Santiago's sign-off, with his photo small beside it. */
+function Signature() {
+  return (
+    <div className="sign">
+      <Image src="/media/santiago/santiago.webp" alt="" width={112} height={140} sizes="56px" className="sign-photo" />
+      <div>
+        <p className="sign-name">— {copy.home.letterSignature}</p>
+        <p className="sign-role">{copy.home.letterAuthor}</p>
+      </div>
+    </div>
+  );
+}
+
+/** A paper note written by Santiago in the first person. */
+function Letter({ file, text, label }: { file: string; text: string; label?: string }) {
+  return (
+    <Win file={file} paper className="letter" as="article">
+      {label && <p className="letter-label">{label}</p>}
+      <div className="letter-text">
+        {paragraphs(text).map((block) => (
+          <p key={block}>{block}</p>
+        ))}
+      </div>
+      <Signature />
+    </Win>
   );
 }
 
@@ -97,10 +133,12 @@ function HomeSection({ portal, plan }: { portal: Portal; plan: RoadmapPlan | nul
 
       {plan ? (
         <>
+          <Letter file={copy.home.letterFile} text={plan.opening} />
           <article className="portal-card portal-next">
             <p className="portal-card-label">{copy.nextMove}</p>
             <p className="portal-quote">{plan.nextMove}</p>
           </article>
+          <p className="portal-subhead">{copy.home.tilesTitle}</p>
           <ul className="portal-tiles">
             {cards.map((card) => (
               <li key={card.id}>
@@ -189,26 +227,33 @@ function PlayerSection({
         { label: c.stats.definition, value: humanDesign.definition, hint: definition ?? undefined },
       ].filter((s) => s.value)
     : [];
-  const reading = humanDesign?.summary?.split(/\n\s*\n/).filter(Boolean) ?? [];
+  const summary = paragraphs(humanDesign?.summary);
+  const chartUrl = ready ? humanDesign.imageUrl : null;
 
   return (
     <>
       <SectionHead kicker={plan ? c.kicker : c.kickerAlone} title={c.title} lead={c.lead} />
       <div className="portal-player">
         <div className="portal-player-chart">
-          <ChartViewer
-            imageUrl={ready ? humanDesign.imageUrl : null}
-            alt={c.chartAlt}
-            zoomLabel={c.zoom}
-            closeLabel={c.close}
-          />
-          {!ready && (
-            <p className="portal-status">
-              <span className="portal-dot" aria-hidden="true" />
-              {humanDesign?.status === "failed" ? c.failed : c.pending}
-            </p>
+          {chartUrl ? (
+            <ChartViewer
+              imageUrl={chartUrl}
+              alt={c.chartAlt}
+              zoomLabel={c.zoom}
+              closeLabel={c.close}
+              openPdfLabel={c.openPdf}
+              pdfTitle={c.pdfTitle}
+              pdfFallback={c.pdfFallback}
+            />
+          ) : (
+            <div className="portal-card chart-empty">
+              <p className="portal-status">
+                <span className="portal-dot" aria-hidden="true" />
+                {humanDesign?.status === "failed" ? c.failed : ready ? c.noChart : c.pending}
+              </p>
+              {!ready && answers && <BirthData answers={answers} />}
+            </div>
           )}
-          {!ready && answers && <BirthData answers={answers} />}
         </div>
 
         {ready && (
@@ -269,10 +314,12 @@ function PlayerSection({
         </div>
       )}
 
-      {ready && reading.length > 0 && (
+      {plan?.player.reading && <Letter file={c.readingFile} text={plan.player.reading} label={c.readingBy} />}
+
+      {ready && summary.length > 0 && (
         <details className="portal-card portal-reading" open={!plan}>
           <summary>{c.reading}</summary>
-          {reading.map((block) => (
+          {summary.map((block) => (
             <p key={block}>{block}</p>
           ))}
         </details>
@@ -359,6 +406,7 @@ function RouteSection({ plan, storageKey }: { plan: RoadmapPlan; storageKey: str
     <>
       <SectionHead kicker={copy.route.kicker} title={copy.route.title} lead={copy.route.lead} />
       <RouteTracker stages={plan.route} storageKey={storageKey} progressLabel={copy.route.progress} />
+      {plan.closing && <Letter file={copy.closingFile} text={plan.closing} />}
     </>
   );
 }

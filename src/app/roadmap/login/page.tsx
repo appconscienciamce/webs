@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { AsciiBackground } from "@/components/roadmap/ascii-background";
 import { LoginForm } from "@/components/roadmap/login-form";
+import { Win } from "@/components/roadmap/win";
 import { portal } from "@/content/portal";
 import "../portal.css";
 
@@ -20,13 +20,12 @@ export default async function RoadmapLoginPage({
   const { vencida } = await searchParams;
   return (
     <main className="portal portal-center">
-      <AsciiBackground />
-      <section className="portal-card">
+      <Win file={copy.file} className="login-win">
         <p className="portal-eyebrow">{copy.eyebrow}</p>
         <h1 className="portal-title">{copy.title}</h1>
         <p className="portal-lead">{copy.lead}</p>
         <LoginForm expired={vencida === "1"} />
-      </section>
+      </Win>
     </main>
   );
 }

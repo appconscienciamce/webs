@@ -71,14 +71,19 @@ export interface RoadmapPlan {
   generatedAt: string;
   /** One sentence that sums up the buyer's game. */
   headline: string;
+  /** Santiago's opening letter, first person, 2-3 short paragraphs separated by a blank line. */
+  opening: string;
   startingPoint: { today: string; bottleneck: string };
-  player: { essence: string; strengths: string[]; watchOut: string[] };
+  /** `reading`: how Santiago reads their Human Design, first person, 1-2 paragraphs. */
+  player: { essence: string; reading: string; strengths: string[]; watchOut: string[] };
   position: { represent: string; message: string };
   game: { create: string[]; sell: string[] };
   /** The next 30 days, one stage per week (four). */
   route: { label: string; title: string; focus: string; moves: string[] }[];
   nextMove: string;
   answer: { question: string; response: string } | null;
+  /** Santiago's closing words, first person, one short paragraph. */
+  closing: string;
 }
 
 export interface Portal {
