@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import { AsciiBackground } from "@/components/roadmap/ascii-background";
+import { LoginForm } from "@/components/roadmap/login-form";
+import { portal } from "@/content/portal";
+import "../portal.css";
+
+export const metadata: Metadata = {
+  title: portal.seo.title,
+  // Only for buyers: not for search results.
+  robots: { index: false, follow: false },
+};
+
+const copy = portal.login;
+
+export default async function RoadmapLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ vencida?: string }>;
+}) {
+  const { vencida } = await searchParams;
+  return (
+    <main className="portal portal-center">
+      <AsciiBackground />
+      <section className="portal-card">
+        <p className="portal-eyebrow">{copy.eyebrow}</p>
+        <h1 className="portal-title">{copy.title}</h1>
+        <p className="portal-lead">{copy.lead}</p>
+        <LoginForm expired={vencida === "1"} />
+      </section>
+    </main>
+  );
+}
