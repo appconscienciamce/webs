@@ -86,7 +86,10 @@ export interface RoadmapPlan {
   };
   /** What to create and what to sell, each with a short explanation of how and why. */
   game: { create: { title: string; detail: string }[]; sell: { title: string; detail: string }[] };
-  /** 30 days, one action per day. `weeks` groups days 1-7, 8-14, 15-21, 22-30. Day number = index + 1. */
+  /**
+   * 30 days, one action per day. `weeks` groups days 1-7, 8-14, 15-21, 22-30. Day number = index + 1.
+   * Null until the team publishes the route: it goes out apart from the Human Design report.
+   */
   route: {
     weeks: { title: string; focus: string }[];
     /**
@@ -100,7 +103,7 @@ export interface RoadmapPlan {
       kind: "write" | "record" | "publish" | "talk" | "review" | "rest";
       prompt: string;
     }[];
-  };
+  } | null;
   nextMove: string;
   answer: { question: string; response: string } | null;
   /** Closing words, second person, one short paragraph. No signature. */
