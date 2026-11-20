@@ -156,6 +156,8 @@ export function ProgressRing({ percent, size = 84, label }: { percent: number; s
     <div className="ring" style={{ width: size, height: size }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={label}>
       <svg viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle className="ring-track" cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} />
+        {/* At 0% a round-capped zero-length stroke still paints a dot (and its glow): draw nothing. */}
+        {percent > 0 && (
         <circle
           className="ring-bar"
           cx={size / 2}
@@ -166,6 +168,7 @@ export function ProgressRing({ percent, size = 84, label }: { percent: number; s
           strokeDashoffset={c * (1 - percent / 100)}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
+        )}
       </svg>
       <span className="ring-value" aria-hidden="true">
         {percent}
