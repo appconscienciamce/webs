@@ -76,17 +76,43 @@ export interface RoadmapPlan {
   startingPoint: { today: string; bottleneck: string };
   /** `reading`: what their Human Design means for their business, second person, 1-2 paragraphs. */
   player: { essence: string; reading: string; strengths: string[]; watchOut: string[] };
-  position: { represent: string; message: string };
-  game: { create: string[]; sell: string[] };
+  /** What to say: what the name stands for, the core message, why, three pillars, what to avoid. */
+  position: {
+    represent: string;
+    message: string;
+    why: string;
+    pillars: { title: string; text: string }[];
+    avoid: string[];
+  };
+  /** What to create and what to sell, each with a short explanation of how and why. */
+  game: { create: { title: string; detail: string }[]; sell: { title: string; detail: string }[] };
   /** 30 days, one action per day. `weeks` groups days 1-7, 8-14, 15-21, 22-30. Day number = index + 1. */
   route: {
     weeks: { title: string; focus: string }[];
-    days: { title: string; action: string; minutes: number }[];
+    /**
+     * `kind` sets the icon and tone; `prompt` is what the buyer writes IN the app as the
+     * exercise (their answer is saved: see `PortalDay`).
+     */
+    days: {
+      title: string;
+      action: string;
+      minutes: number;
+      kind: "write" | "record" | "publish" | "talk" | "review" | "rest";
+      prompt: string;
+    }[];
   };
   nextMove: string;
   answer: { question: string; response: string } | null;
   /** Closing words, second person, one short paragraph. No signature. */
   closing: string;
+}
+
+/** What the buyer wrote and ticked for one day (1-30), saved in the MCE backend. */
+export interface PortalDay {
+  day: number;
+  text: string | null;
+  doneAt: string | null;
+  updatedAt: string;
 }
 
 export interface Portal {
@@ -97,6 +123,8 @@ export interface Portal {
   /** Not sent by the backend yet: absent means "being prepared". */
   humanDesign?: HumanDesign | null;
   plan?: RoadmapPlan | null;
+  /** The buyer's saved work per day. Absent or empty = nothing written or ticked yet. */
+  days?: PortalDay[];
 }
 
 export type PortalResult = { ok: true; portal: Portal } | { ok: false; reason: "unauthorized" | "unavailable" };

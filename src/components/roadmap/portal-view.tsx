@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChartViewer } from "@/components/roadmap/chart-viewer";
+import { DaysProvider, type Mode } from "@/components/roadmap/days-provider";
+import { Icon, type IconName } from "@/components/roadmap/icons";
 import { PortalShell, type ShellSection } from "@/components/roadmap/portal-shell";
-import { RouteMap, TodayCard, type RouteCopy } from "@/components/roadmap/route-tracker";
+import { RouteCalendar, TodayCard, type RouteCopy } from "@/components/roadmap/route-tracker";
 import { portal as content } from "@/content/portal";
 import { authorityMeaning, definitionMeaning, profileLines, typeKey } from "@/lib/human-design";
 import type { HumanDesign, Portal, RoadmapAnswers, RoadmapPlan } from "@/lib/roadmap-portal";
@@ -11,56 +13,50 @@ const copy = content.map;
 const routeCopy: RouteCopy = copy.route;
 
 /** Everything a buyer sees inside, as an app: one section at a time, chosen in the sidebar. */
-export function PortalView({ portal, footer }: { portal: Portal; footer: ReactNode }) {
+export function PortalView({ portal, footer, mode = "remote" }: { portal: Portal; footer: ReactNode; mode?: Mode }) {
   const plan = portal.plan ?? null;
   const answers = portal.roadmap?.answers ?? null;
   const humanDesign = portal.humanDesign ?? null;
 
-  const storageKey = plan ? `${portal.email}:${plan.generatedAt}` : "";
   const sections: ShellSection[] = [
-    { id: "inicio", mark: "◎", label: copy.nav.home, file: copy.files.inicio, content: <HomeSection portal={portal} plan={plan} storageKey={storageKey} /> },
+    { id: "inicio", label: copy.nav.home, file: copy.files.inicio, content: <HomeSection portal={portal} plan={plan} /> },
   ];
   if (plan) {
-    sections.push({ id: "partida", mark: "01", label: copy.nav.start, file: copy.files.partida, content: <StartSection plan={plan} /> });
+    sections.push({ id: "partida", label: copy.nav.start, file: copy.files.partida, content: <StartSection plan={plan} /> });
   }
   sections.push({
     id: "jugador",
-    mark: plan ? "02" : "01",
     label: copy.nav.player,
     file: copy.files.jugador,
     content: <PlayerSection humanDesign={humanDesign} plan={plan} answers={answers} />,
   });
   if (plan) {
     sections.push(
-      { id: "posicion", mark: "03", label: copy.nav.position, file: copy.files.posicion, content: <PositionSection plan={plan} /> },
-      { id: "juego", mark: "04", label: copy.nav.game, file: copy.files.juego, content: <GameSection plan={plan} /> },
-      {
-        id: "ruta",
-        mark: "05",
-        label: copy.nav.route,
-        file: copy.files.ruta,
-        content: <RouteSection plan={plan} storageKey={storageKey} />,
-      },
+      { id: "posicion", label: copy.nav.position, file: copy.files.posicion, content: <PositionSection plan={plan} /> },
+      { id: "juego", label: copy.nav.game, file: copy.files.juego, content: <GameSection plan={plan} /> },
+      { id: "ruta", label: copy.nav.route, file: copy.files.ruta, content: <RouteSection plan={plan} /> },
     );
   }
   if (answers) {
-    sections.push({ id: "respuestas", mark: "··", label: copy.nav.answers, file: copy.files.respuestas, content: <AnswersSection answers={answers} /> });
+    sections.push({ id: "respuestas", label: copy.nav.answers, file: copy.files.respuestas, content: <AnswersSection answers={answers} /> });
   }
 
   return (
-    <PortalShell
-      sections={sections}
-      brand={copy.eyebrow}
-      person={
-        <>
-          <p className="app-person-name">{portal.name ?? portal.email}</p>
-          {portal.tier === "vip" && <p className="portal-badge">{copy.vip}</p>}
-        </>
-      }
-      footer={footer}
-      copy={copy.shell}
-      route={plan ? { storageKey, total: plan.route.days.length, copy: routeCopy } : undefined}
-    />
+    <DaysProvider mode={mode} total={plan?.route.days.length ?? 0} initialDays={portal.days ?? []}>
+      <PortalShell
+        sections={sections}
+        brand={copy.eyebrow}
+        person={
+          <>
+            <p className="app-person-name">{portal.name ?? portal.email}</p>
+            {portal.tier === "vip" && <p className="portal-badge">{copy.vip}</p>}
+          </>
+        }
+        footer={footer}
+        copy={copy.shell}
+        route={plan ? { copy: routeCopy } : undefined}
+      />
+    </DaysProvider>
   );
 }
 
@@ -90,22 +86,24 @@ function SectionHead({ kicker, title, lead }: { kicker: string; title: string; l
   );
 }
 
-function HomeSection({ portal, plan, storageKey }: { portal: Portal; plan: RoadmapPlan | null; storageKey: string }) {
+const TILE_ICONS: Record<string, IconName> = { partida: "flag", jugador: "user", posicion: "compass", juego: "gamepad", ruta: "calendar" };
+
+function HomeSection({ portal, plan }: { portal: Portal; plan: RoadmapPlan | null }) {
   const hd = portal.humanDesign;
   const cards = plan
     ? [
-        { id: "partida", mark: "01", title: copy.nav.start, text: plan.startingPoint.bottleneck },
+        { id: "partida", title: copy.nav.start, text: plan.startingPoint.bottleneck },
         {
           id: "jugador",
-          mark: "02",
           title: copy.nav.player,
           text: [hd?.type, hd?.authority, hd?.profile].filter(Boolean).join(" · ") || plan.player.essence,
         },
-        { id: "posicion", mark: "03", title: copy.nav.position, text: plan.position.represent },
-        { id: "juego", mark: "04", title: copy.nav.game, text: plan.game.create[0] ?? "" },
-        { id: "ruta", mark: "05", title: copy.nav.route, text: copy.home.routeTeaser },
+        { id: "posicion", title: copy.nav.position, text: plan.position.represent },
+        { id: "juego", title: copy.nav.game, text: plan.game.create[0]?.title ?? "" },
+        { id: "ruta", title: copy.nav.route, text: copy.home.routeTeaser },
       ]
     : [];
+  const q = copy.home.question;
 
   return (
     <>
@@ -117,34 +115,52 @@ function HomeSection({ portal, plan, storageKey }: { portal: Portal; plan: Roadm
 
       {plan ? (
         <>
-          <TodayCard route={plan.route} storageKey={storageKey} copy={routeCopy} />
+          <TodayCard route={plan.route} copy={routeCopy} />
           <TextBlock title={copy.home.introTitle} text={plan.opening} className="portal-intro" />
           <article className="portal-card portal-next">
-            <p className="portal-card-label">{copy.nextMove}</p>
+            <p className="portal-card-label">
+              <Icon name="sparkle" />
+              {copy.nextMove}
+            </p>
             <p className="portal-quote">{plan.nextMove}</p>
           </article>
+          {plan.answer && (
+            <article className="question-note" aria-labelledby="question-title">
+              <span className="tape" aria-hidden="true" />
+              <header className="question-head">
+                <span className="question-icon">
+                  <Icon name="question" />
+                </span>
+                <div>
+                  <h2 className="question-title" id="question-title">
+                    {q.title}
+                  </h2>
+                  <p className="question-lead">{q.lead}</p>
+                </div>
+              </header>
+              <p className="question-label">{q.questionLabel}</p>
+              <blockquote className="question-quote">{plan.answer.question}</blockquote>
+              <p className="question-label">{q.answerLabel}</p>
+              <p className="question-answer">{plan.answer.response}</p>
+            </article>
+          )}
           <p className="portal-subhead">{copy.home.tilesTitle}</p>
           <ul className="portal-tiles">
             {cards.map((card) => (
               <li key={card.id}>
                 <a href={`#${card.id}`} className="portal-tile">
-                  <span className="portal-tile-mark">{card.mark}</span>
+                  <span className="portal-tile-icon">
+                    <Icon name={TILE_ICONS[card.id]} />
+                  </span>
                   <strong>{card.title}</strong>
                   <span className="portal-tile-text">{card.text}</span>
                   <span className="portal-tile-arrow" aria-hidden="true">
-                    →
+                    <Icon name="arrowRight" />
                   </span>
                 </a>
               </li>
             ))}
           </ul>
-          {plan.answer && (
-            <article className="portal-card">
-              <p className="portal-card-label">{copy.answerTitle}</p>
-              <p className="portal-card-question">{plan.answer.question}</p>
-              <p className="portal-card-text">{plan.answer.response}</p>
-            </article>
-          )}
         </>
       ) : (
         <article className="portal-card">
@@ -177,17 +193,25 @@ function StartSection({ plan }: { plan: RoadmapPlan }) {
       <SectionHead kicker={c.kicker} title={c.title} />
       <div className="portal-split">
         <article className="portal-card">
-          <p className="portal-card-label">{c.today}</p>
+          <p className="portal-card-label">
+            <Icon name="target" />
+            {c.today}
+          </p>
           <p className="portal-card-text">{plan.startingPoint.today}</p>
         </article>
         <article className="portal-card is-alert">
-          <p className="portal-card-label">{c.bottleneck}</p>
+          <p className="portal-card-label">
+            <Icon name="alert" />
+            {c.bottleneck}
+          </p>
           <p className="portal-card-text">{plan.startingPoint.bottleneck}</p>
         </article>
       </div>
     </>
   );
 }
+
+const STAT_ICONS: Record<string, IconName> = { type: "bolt", authority: "compass", profile: "layers", definition: "link" };
 
 function PlayerSection({
   humanDesign,
@@ -206,10 +230,10 @@ function PlayerSection({
   const definition = definitionMeaning(humanDesign?.definition ?? null);
   const stats = humanDesign
     ? [
-        { label: c.stats.type, value: humanDesign.type, hint: key?.energy },
-        { label: c.stats.authority, value: humanDesign.authority, hint: authority?.text },
-        { label: c.stats.profile, value: humanDesign.profile, hint: lines.join(" ") || undefined },
-        { label: c.stats.definition, value: humanDesign.definition, hint: definition ?? undefined },
+        { id: "type", label: c.stats.type, value: humanDesign.type, hint: key?.energy },
+        { id: "authority", label: c.stats.authority, value: humanDesign.authority, hint: authority?.text },
+        { id: "profile", label: c.stats.profile, value: humanDesign.profile, hint: lines.join(" ") || undefined },
+        { id: "definition", label: c.stats.definition, value: humanDesign.definition, hint: definition ?? undefined },
       ].filter((s) => s.value)
     : [];
   const summary = paragraphs(humanDesign?.summary);
@@ -221,16 +245,20 @@ function PlayerSection({
       <div className="portal-player">
         <div className="portal-player-chart">
           {chartUrl ? (
-            <ChartViewer
-              imageUrl={chartUrl}
-              alt={c.chartAlt}
-              zoomLabel={c.zoom}
-              closeLabel={c.close}
-              openPdfLabel={c.openPdf}
-              pdfTitle={c.pdfTitle}
-              pdfFallback={c.pdfFallback}
-              missingLabel={chartUrl.startsWith("/demo/") ? c.chartMissingDemo : c.noChart}
-            />
+            <div className="chart-sheet">
+              <span className="tape" aria-hidden="true" />
+              <p className="chart-sheet-label">{c.chartTitle}</p>
+              <ChartViewer
+                imageUrl={chartUrl}
+                alt={c.chartAlt}
+                zoomLabel={c.zoom}
+                closeLabel={c.close}
+                openPdfLabel={c.openPdf}
+                pdfTitle={c.pdfTitle}
+                pdfFallback={c.pdfFallback}
+                missingLabel={chartUrl.startsWith("/demo/") ? c.chartMissingDemo : c.noChart}
+              />
+            </div>
           ) : (
             <div className="portal-card chart-empty">
               <p className="portal-status">
@@ -244,9 +272,13 @@ function PlayerSection({
 
         {ready && (
           <div className="portal-player-stats">
+            <p className="portal-subhead is-flush">{c.statsTitle}</p>
             <dl className="portal-stats">
               {stats.map((stat) => (
-                <div key={stat.label} className="portal-stat">
+                <div key={stat.id} className="portal-stat">
+                  <span className="portal-stat-icon">
+                    <Icon name={STAT_ICONS[stat.id]} />
+                  </span>
                   <dt>{stat.label}</dt>
                   <dd>
                     <strong>{stat.value}</strong>
@@ -255,59 +287,84 @@ function PlayerSection({
                 </div>
               ))}
             </dl>
-            {key && (
-              <div className="portal-keys">
-                <p>
-                  <span>{c.strategy}</span>
-                  {key.strategy}
-                </p>
-                <p>
-                  <span>{c.signature}</span>
-                  {key.signature}
-                </p>
-                <p>
-                  <span>{c.notSelf}</span>
-                  {key.notSelf}
-                </p>
-              </div>
-            )}
           </div>
         )}
       </div>
 
-      {plan && (
-        <div className="portal-split">
-          <article className="portal-card is-wide">
-            <p className="portal-card-label">{c.essence}</p>
-            <p className="portal-quote">{plan.player.essence}</p>
-          </article>
-          <article className="portal-card">
-            <p className="portal-card-label">{c.strengths}</p>
-            <ul className="portal-list is-plus">
-              {plan.player.strengths.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-          </article>
-          <article className="portal-card">
-            <p className="portal-card-label">{c.watchOut}</p>
-            <ul className="portal-list is-minus">
-              {plan.player.watchOut.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-          </article>
-        </div>
+      {ready && key && (
+        <>
+          <p className="portal-subhead">{c.keysTitle}</p>
+          <ul className="portal-keys">
+            <li>
+              <span>{c.strategy}</span>
+              <p>{key.strategy}</p>
+            </li>
+            <li>
+              <span>{c.signature}</span>
+              <p>{key.signature}</p>
+            </li>
+            <li>
+              <span>{c.notSelf}</span>
+              <p>{key.notSelf}</p>
+            </li>
+          </ul>
+        </>
       )}
 
-      {plan?.player.reading && <TextBlock title={c.readingTitle} text={plan.player.reading} />}
+      {plan && (
+        <>
+          <article className="portal-card portal-essence">
+            <p className="portal-card-label">
+              <Icon name="sparkle" />
+              {c.essence}
+            </p>
+            <p className="portal-quote">{plan.player.essence}</p>
+          </article>
+          {plan.player.reading && <TextBlock title={c.readingTitle} text={plan.player.reading} />}
+          <div className="portal-columns">
+            <article className="portal-card is-plus">
+              <p className="portal-card-label">
+                <Icon name="plus" />
+                {c.strengths}
+              </p>
+              <ul className="portal-list is-plus">
+                {plan.player.strengths.map((s) => (
+                  <li key={s}>
+                    <Icon name="check" />
+                    <span>{s}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+            <article className="portal-card is-minus">
+              <p className="portal-card-label">
+                <Icon name="alert" />
+                {c.watchOut}
+              </p>
+              <ul className="portal-list is-minus">
+                {plan.player.watchOut.map((s) => (
+                  <li key={s}>
+                    <Icon name="alert" />
+                    <span>{s}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </div>
+        </>
+      )}
 
       {ready && summary.length > 0 && (
         <details className="portal-card portal-reading" open={!plan}>
-          <summary>{c.reading}</summary>
-          {summary.map((block) => (
-            <p key={block}>{block}</p>
-          ))}
+          <summary>
+            {c.reading}
+            <Icon name="chevron" className="portal-chevron" />
+          </summary>
+          <div className="portal-prose-text">
+            {summary.map((block) => (
+              <p key={block}>{block}</p>
+            ))}
+          </div>
         </details>
       )}
     </>
@@ -344,75 +401,133 @@ function BirthData({ answers }: { answers: RoadmapAnswers }) {
 }
 
 function PositionSection({ plan }: { plan: RoadmapPlan }) {
+  const c = copy.position;
+  const p = plan.position;
   return (
     <>
-      <SectionHead kicker={copy.position.kicker} title={copy.position.title} />
-      <div className="portal-split">
-        <article className="portal-card is-wide">
-          <p className="portal-card-label">{copy.position.represent}</p>
-          <p className="portal-quote">{plan.position.represent}</p>
+      <SectionHead kicker={c.kicker} title={c.title} lead={c.lead} />
+      <div className="position-hero">
+        <article className="portal-card">
+          <p className="portal-card-label">
+            <Icon name="tag" />
+            {c.represent}
+          </p>
+          <p className="portal-quote">{p.represent}</p>
         </article>
-        <article className="portal-card is-wide is-light">
-          <p className="portal-card-label">{copy.position.message}</p>
-          <p className="portal-quote">«{plan.position.message}»</p>
+        <article className="portal-card is-light">
+          <p className="portal-card-label">
+            <Icon name="quote" />
+            {c.message}
+          </p>
+          <p className="portal-quote">«{p.message}»</p>
         </article>
       </div>
+      <article className="portal-card portal-prose">
+        <p className="portal-card-label">
+          <Icon name="question" />
+          {c.why}
+        </p>
+        <div className="portal-prose-text">
+          {paragraphs(p.why).map((block) => (
+            <p key={block}>{block}</p>
+          ))}
+        </div>
+      </article>
+      <p className="portal-subhead">{c.pillars}</p>
+      <ol className="pillars">
+        {p.pillars.map((pillar, i) => (
+          <li key={pillar.title} className="pillar">
+            <span className="pillar-num">{i + 1}</span>
+            <strong>{pillar.title}</strong>
+            <p>{pillar.text}</p>
+          </li>
+        ))}
+      </ol>
+      <article className="portal-card is-minus">
+        <p className="portal-card-label">
+          <Icon name="alert" />
+          {c.avoid}
+        </p>
+        <ul className="portal-list is-minus">
+          {p.avoid.map((item) => (
+            <li key={item}>
+              <Icon name="close" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
     </>
+  );
+}
+
+function GameList({ title, lead, icon, items }: { title: string; lead: string; icon: IconName; items: { title: string; detail: string }[] }) {
+  return (
+    <section className="portal-card game-list">
+      <header className="game-head">
+        <span className="portal-tile-icon">
+          <Icon name={icon} />
+        </span>
+        <div>
+          <h2 className="game-title">{title}</h2>
+          <p className="game-lead">{lead}</p>
+        </div>
+      </header>
+      <ol className="game-items">
+        {items.map((item, i) => (
+          <li key={item.title}>
+            <span className="game-num">{i + 1}</span>
+            <div>
+              <strong>{item.title}</strong>
+              <p>{item.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
 function GameSection({ plan }: { plan: RoadmapPlan }) {
+  const c = copy.game;
   return (
     <>
-      <SectionHead kicker={copy.game.kicker} title={copy.game.title} />
+      <SectionHead kicker={c.kicker} title={c.title} lead={c.lead} />
       <div className="portal-split">
-        <article className="portal-card">
-          <p className="portal-card-label">{copy.game.create}</p>
-          <ol className="portal-list is-numbered">
-            {plan.game.create.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
-        </article>
-        <article className="portal-card">
-          <p className="portal-card-label">{copy.game.sell}</p>
-          <ol className="portal-list is-numbered">
-            {plan.game.sell.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
-        </article>
+        <GameList title={c.create} lead={c.createLead} icon="pencil" items={plan.game.create} />
+        <GameList title={c.sell} lead={c.sellLead} icon="tag" items={plan.game.sell} />
       </div>
     </>
   );
 }
 
-function RouteSection({ plan, storageKey }: { plan: RoadmapPlan; storageKey: string }) {
+function RouteSection({ plan }: { plan: RoadmapPlan }) {
   return (
     <>
       <SectionHead kicker={copy.route.kicker} title={copy.route.title} lead={copy.route.lead} />
-      <RouteMap route={plan.route} storageKey={storageKey} copy={routeCopy} />
+      <RouteCalendar route={plan.route} copy={routeCopy} />
       {plan.closing && <TextBlock title={copy.closingTitle} text={plan.closing} />}
     </>
   );
 }
 
 function AnswersSection({ answers }: { answers: RoadmapAnswers }) {
+  const items = content.answers.filter(([key]) => answers[key]);
   return (
     <>
       <SectionHead kicker={copy.answersKicker} title={copy.answersTitle} lead={copy.answersLead} />
-      <dl className="portal-card portal-answers">
-        {content.answers.map(([key, label]) => {
-          const value = answers[key];
-          if (!value) return null;
-          return (
-            <div key={key} className="portal-answer">
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          );
-        })}
-      </dl>
+      <div className="accordion">
+        {items.map(([key, label], i) => (
+          <details key={key} className="accordion-item" open={i === 0}>
+            <summary>
+              <span className="accordion-num">{String(i + 1).padStart(2, "0")}</span>
+              <span className="accordion-q">{label}</span>
+              <Icon name="chevron" className="accordion-chevron" />
+            </summary>
+            <p className="accordion-a">{answers[key]}</p>
+          </details>
+        ))}
+      </div>
     </>
   );
 }
