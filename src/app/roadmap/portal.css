@@ -1620,7 +1620,7 @@ details[open] > summary > .accordion-chevron {
 
 /* ---------- Progress ring, streak, chips ---------- */
 
-.ring {
+.pring {
   position: relative;
   flex: none;
   display: grid;
@@ -1630,7 +1630,7 @@ details[open] > summary > .accordion-chevron {
   border: 0;
 }
 
-.ring svg {
+.pring svg {
   position: absolute;
   inset: 0;
   display: block;
@@ -1639,27 +1639,27 @@ details[open] > summary > .accordion-chevron {
   overflow: visible;
 }
 
-.ring-track {
+.pring-track {
   fill: none;
   stroke: rgba(255, 255, 255, 0.14);
 }
 
-.ring-bar {
+.pring-bar {
   fill: none;
   stroke: #fff;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.6s var(--ease, ease);
 }
 
-.ring.is-ink .ring-track {
+.pring.is-ink .pring-track {
   stroke: rgba(21, 21, 21, 0.14);
 }
 
-.ring.is-ink .ring-bar {
+.pring.is-ink .pring-bar {
   stroke: var(--p-ink);
 }
 
-.ring-value {
+.pring-value {
   position: relative;
   font-family: var(--font-body);
   font-size: 22px;
@@ -1668,25 +1668,25 @@ details[open] > summary > .accordion-chevron {
   color: #fff;
 }
 
-.ring.is-ink .ring-value {
+.pring.is-ink .pring-value {
   color: var(--p-ink);
 }
 
-.ring-value small {
+.pring-value small {
   font-size: 0.55em;
   font-weight: 500;
   opacity: 0.7;
 }
 
-.ring[style*="58px"] .ring-value {
+.pring[style*="58px"] .pring-value {
   font-size: 15px;
 }
 
-.ring[style*="76px"] .ring-value {
+.pring[style*="76px"] .pring-value {
   font-size: 19px;
 }
 
-.ring[style*="92px"] .ring-value {
+.pring[style*="92px"] .pring-value {
   font-size: 24px;
 }
 
@@ -2265,9 +2265,44 @@ details[open] > summary > .accordion-chevron {
   }
 }
 
+/* Done: the whole square turns white, so it is obvious at a glance. Still tappable to edit. */
 .cal-day.is-done {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.09));
-  border-color: rgba(255, 255, 255, 0.45);
+  background: #f5f5f3;
+  border-color: #fff;
+  color: #111;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -10px 18px -12px rgba(0, 0, 0, 0.18),
+    0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.cal-day.is-done .cal-num,
+.cal-day.is-done .cal-title,
+.cal-day.is-done .icon {
+  color: #111;
+}
+
+.cal-day.is-done .cal-check {
+  background: #111;
+  color: #fff;
+}
+
+.cal-day.is-done .cal-dot {
+  background: rgba(17, 17, 17, 0.55);
+}
+
+.cal-day.is-done:hover {
+  background: #fff;
+}
+
+/* Done AND today: white like the rest of the done days, with a dark ring to mark today. */
+.cal-day.is-done.is-current {
+  border-color: #111;
+}
+
+.cal-day.is-done.is-current .cal-num {
+  background: #111;
+  color: #fff;
 }
 
 .cal-check {
@@ -2765,7 +2800,7 @@ details[open] > summary > .accordion-chevron {
 
   .app-sidebar,
   .app-scrim,
-  .ring-bar,
+  .pring-bar,
   .portal-tile,
   .cal-day,
   .btn,

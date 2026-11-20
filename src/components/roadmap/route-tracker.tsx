@@ -61,13 +61,13 @@ export function ProgressRing({ percent, size = 84, label, tone = "light" }: { pe
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
-    <div className={`ring is-${tone}`} style={{ width: size, height: size }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={label}>
+    <div className={`pring is-${tone}`} style={{ width: size, height: size }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={label}>
       <svg viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle className="ring-track" cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} />
+        <circle className="pring-track" cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} />
         {/* At 0% a round-capped zero-length stroke still paints a dot: draw nothing. */}
         {percent > 0 && (
           <circle
-            className="ring-bar"
+            className="pring-bar"
             cx={size / 2}
             cy={size / 2}
             r={r}
@@ -78,7 +78,7 @@ export function ProgressRing({ percent, size = 84, label, tone = "light" }: { pe
           />
         )}
       </svg>
-      <span className="ring-value" aria-hidden="true">
+      <span className="pring-value" aria-hidden="true">
         {percent}
         <small>%</small>
       </span>
