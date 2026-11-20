@@ -34,15 +34,18 @@ export function PortalView({ portal, footer, mode = "remote" }: { portal: Portal
     sections.push(
       { id: "posicion", label: copy.nav.position, file: copy.files.posicion, content: <PositionSection plan={plan} /> },
       { id: "juego", label: copy.nav.game, file: copy.files.juego, content: <GameSection plan={plan} /> },
-      { id: "ruta", label: copy.nav.route, file: copy.files.ruta, content: <RouteSection plan={plan} /> },
     );
+    // The 30-day route is published apart from the report: until then there is no section for it.
+    if (plan.route) {
+      sections.push({ id: "ruta", label: copy.nav.route, file: copy.files.ruta, content: <RouteSection plan={plan} route={plan.route} /> });
+    }
   }
   if (answers) {
     sections.push({ id: "respuestas", label: copy.nav.answers, file: copy.files.respuestas, content: <AnswersSection answers={answers} /> });
   }
 
   return (
-    <DaysProvider mode={mode} total={plan?.route.days.length ?? 0} initialDays={portal.days ?? []}>
+    <DaysProvider mode={mode} total={plan?.route?.days.length ?? 0} initialDays={portal.days ?? []}>
       <PortalShell
         sections={sections}
         brand={copy.eyebrow}
@@ -54,7 +57,7 @@ export function PortalView({ portal, footer, mode = "remote" }: { portal: Portal
         }
         footer={footer}
         copy={copy.shell}
-        route={plan ? { copy: routeCopy } : undefined}
+        route={plan?.route ? { copy: routeCopy } : undefined}
       />
     </DaysProvider>
   );
@@ -100,7 +103,7 @@ function HomeSection({ portal, plan }: { portal: Portal; plan: RoadmapPlan | nul
         },
         { id: "posicion", title: copy.nav.position, text: plan.position.represent },
         { id: "juego", title: copy.nav.game, text: plan.game.create[0]?.title ?? "" },
-        { id: "ruta", title: copy.nav.route, text: copy.home.routeTeaser },
+        ...(plan.route ? [{ id: "ruta", title: copy.nav.route, text: copy.home.routeTeaser }] : []),
       ]
     : [];
   const q = copy.home.question;
@@ -115,7 +118,7 @@ function HomeSection({ portal, plan }: { portal: Portal; plan: RoadmapPlan | nul
 
       {plan ? (
         <>
-          <TodayCard route={plan.route} copy={routeCopy} />
+          {plan.route && <TodayCard route={plan.route} copy={routeCopy} />}
           <TextBlock title={copy.home.introTitle} text={plan.opening} className="portal-intro" />
           <article className="portal-card portal-next">
             <p className="portal-card-label">
@@ -161,6 +164,8 @@ function HomeSection({ portal, plan }: { portal: Portal; plan: RoadmapPlan | nul
               </li>
             ))}
           </ul>
+          {/* Without the route its closing words live here, so the report still ends with them. */}
+          {!plan.route && plan.closing && <TextBlock title={copy.closingTitle} text={plan.closing} />}
         </>
       ) : (
         <article className="portal-card">
@@ -501,11 +506,11 @@ function GameSection({ plan }: { plan: RoadmapPlan }) {
   );
 }
 
-function RouteSection({ plan }: { plan: RoadmapPlan }) {
+function RouteSection({ plan, route }: { plan: RoadmapPlan; route: NonNullable<RoadmapPlan["route"]> }) {
   return (
     <>
       <SectionHead kicker={copy.route.kicker} title={copy.route.title} lead={copy.route.lead} />
-      <RouteCalendar route={plan.route} copy={routeCopy} />
+      <RouteCalendar route={route} copy={routeCopy} />
       {plan.closing && <TextBlock title={copy.closingTitle} text={plan.closing} />}
     </>
   );

@@ -6,7 +6,7 @@ import { useDays } from "@/components/roadmap/days-provider";
 import { Icon, KindIcon } from "@/components/roadmap/icons";
 import type { RoadmapPlan } from "@/lib/roadmap-portal";
 
-type Route = RoadmapPlan["route"];
+type Route = NonNullable<RoadmapPlan["route"]>;
 type Kind = Route["days"][number]["kind"];
 
 /** Copy strings with {n}, {total}, {done} placeholders: functions can't cross from server components. */
