@@ -18,7 +18,7 @@ export default function RoadmapDemoPage() {
   if (process.env.NODE_ENV === "production") notFound();
   return (
     <div className="portal">
-      <PortalView portal={demoPortal} footer={<p className="portal-demo">{portal.map.demoBanner}</p>} />
+      <PortalView portal={demoPortal} footer={null} mode="demo" />
     </div>
   );
 }

@@ -1,14 +1,13 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { Icon, MiniFolder } from "@/components/roadmap/icons";
 import { KnotBackground } from "@/components/roadmap/knot-background";
-import { Win } from "@/components/roadmap/win";
 import { RouteMeter, type RouteCopy } from "@/components/roadmap/route-tracker";
+import { Win } from "@/components/roadmap/win";
 
 export interface ShellSection {
   id: string;
-  /** Short number or mark shown in the sidebar, e.g. "01". */
-  mark: string;
   label: string;
   /** File name in the window bar, e.g. "mi-juego.txt". */
   file: string;
@@ -43,8 +42,8 @@ export function PortalShell({
   person: ReactNode;
   footer: ReactNode;
   copy: ShellCopy;
-  /** Where the 30-day progress is saved and how many days there are, for the sidebar meter. */
-  route?: { storageKey: string; total: number; copy: RouteCopy };
+  /** Copy of the 30-day tracker in the sidebar (its numbers come from <DaysProvider>). */
+  route?: { copy: RouteCopy };
 }) {
   const [active, setActive] = useState(sections[0]?.id ?? "");
   const [drawer, setDrawer] = useState(false);
@@ -125,7 +124,7 @@ export function PortalShell({
           <div className="app-sidebar-body">
             <p className="app-brand">{brand}</p>
             <div className="app-person">{person}</div>
-            {route && route.total > 0 && <RouteMeter storageKey={route.storageKey} total={route.total} copy={route.copy} title={copy.routeTitle} />}
+            {route && <RouteMeter copy={route.copy} title={copy.routeTitle} />}
             <nav aria-label={copy.sections}>
               <ol className="app-nav">
                 {sections.map((section) => (
@@ -139,14 +138,14 @@ export function PortalShell({
                       className={section.id === current?.id ? "is-active" : undefined}
                       aria-current={section.id === current?.id ? "page" : undefined}
                     >
-                      <span className="app-nav-mark">{section.mark}</span>
-                      <span>{section.label}</span>
+                      <MiniFolder />
+                      <span className="app-nav-label">{section.label}</span>
                     </a>
                   </li>
                 ))}
               </ol>
             </nav>
-            <div className="app-sidebar-foot">{footer}</div>
+            {footer && <div className="app-sidebar-foot">{footer}</div>}
           </div>
         </div>
       </aside>
@@ -160,17 +159,23 @@ export function PortalShell({
         {(previous || next) && (
           <nav className="app-pager" aria-label={copy.sections}>
             {previous ? (
-              <button type="button" className="app-pager-button" onClick={() => go(previous.id)}>
-                <span>← {copy.previous}</span>
-                <strong>{previous.label}</strong>
+              <button type="button" className="pager-btn is-prev" onClick={() => go(previous.id)}>
+                <Icon name="arrowLeft" />
+                <span className="pager-text">
+                  <small>{copy.previous}</small>
+                  <strong>{previous.label}</strong>
+                </span>
               </button>
             ) : (
               <span />
             )}
             {next && (
-              <button type="button" className="app-pager-button is-next" onClick={() => go(next.id)}>
-                <span>{copy.next} →</span>
-                <strong>{next.label}</strong>
+              <button type="button" className="pager-btn is-next" onClick={() => go(next.id)}>
+                <span className="pager-text">
+                  <small>{copy.next}</small>
+                  <strong>{next.label}</strong>
+                </span>
+                <Icon name="arrowRight" />
               </button>
             )}
           </nav>
