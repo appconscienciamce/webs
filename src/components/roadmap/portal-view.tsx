@@ -356,6 +356,23 @@ function PlayerSection({
               </ul>
             </article>
           </div>
+          {plan.player.gifts && plan.player.gifts.length > 0 && (
+            <>
+              <p className="portal-subhead">{c.gifts}</p>
+              <p className="portal-lead gifts-lead">{c.giftsLead}</p>
+              <ul className="pillars gifts">
+                {plan.player.gifts.map((gift) => (
+                  <li key={gift.channel} className="pillar">
+                    <span className="gift-channel">
+                      {c.channel} {gift.channel}
+                    </span>
+                    <strong>{gift.title}</strong>
+                    <p>{gift.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </>
       )}
 
@@ -427,6 +444,23 @@ function PositionSection({ plan }: { plan: RoadmapPlan }) {
           <p className="portal-quote">«{p.message}»</p>
         </article>
       </div>
+      {p.purpose && (
+        <article className="portal-card portal-prose purpose-card">
+          <p className="portal-card-label">
+            <Icon name="sparkle" />
+            {c.purpose}
+          </p>
+          <p className="purpose-source">
+            {c.purposeSource} {p.purpose.gate}
+          </p>
+          <p className="portal-quote">{p.purpose.title}</p>
+          <div className="portal-prose-text">
+            {paragraphs(p.purpose.text).map((block) => (
+              <p key={block}>{block}</p>
+            ))}
+          </div>
+        </article>
+      )}
       <article className="portal-card portal-prose">
         <p className="portal-card-label">
           <Icon name="question" />

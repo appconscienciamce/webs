@@ -1548,6 +1548,35 @@ details[open] > summary > .accordion-chevron {
   color: var(--p-soft);
 }
 
+/* Gifts and talents: one card per defined channel, in two columns. */
+.gifts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gifts-lead {
+  margin: -4px 0 12px;
+}
+
+.gift-channel {
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.purpose-source {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--p-soft);
+}
+
 .game-list {
   display: grid;
   gap: 16px;
@@ -2678,6 +2707,10 @@ details[open] > summary > .accordion-chevron {
   }
 
   .pillars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gifts {
     grid-template-columns: minmax(0, 1fr);
   }
 
