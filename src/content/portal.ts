@@ -120,6 +120,9 @@ export const portal = {
       essence: "Tu esencia",
       strengths: "Tus fortalezas en el juego",
       watchOut: "Dónde perdés energía",
+      gifts: "Tus dones y talentos",
+      giftsLead: "Salen de los canales definidos de tu carta: talentos que traés y que son materia prima de tu marca.",
+      channel: "Canal",
       reading: "Lectura de tu carta",
     },
     position: {
@@ -128,6 +131,8 @@ export const portal = {
       lead: "Lo que tu nombre tiene que representar, el mensaje que lo sostiene y lo que conviene dejar afuera.",
       represent: "Lo que tu nombre tiene que representar",
       message: "Tu mensaje central",
+      purpose: "Tu propósito",
+      purposeSource: "Sol de personalidad · Puerta",
       why: "Por qué es tu mensaje",
       pillars: "Los tres pilares que lo sostienen",
       avoid: "Lo que conviene evitar",

@@ -75,7 +75,14 @@ export interface RoadmapPlan {
   opening: string;
   startingPoint: { today: string; bottleneck: string };
   /** `reading`: what their Human Design means for their business, second person, 1-2 paragraphs. */
-  player: { essence: string; reading: string; strengths: string[]; watchOut: string[] };
+  player: {
+    essence: string;
+    reading: string;
+    strengths: string[];
+    watchOut: string[];
+    /** Gifts and talents: one per defined channel of their chart ("9-52"). Missing in older roadmaps. */
+    gifts?: { channel: string; title: string; text: string }[];
+  };
   /** What to say: what the name stands for, the core message, why, three pillars, what to avoid. */
   position: {
     represent: string;
@@ -83,6 +90,8 @@ export interface RoadmapPlan {
     why: string;
     pillars: { title: string; text: string }[];
     avoid: string[];
+    /** Their personality Sun ("58.6") read as purpose: what feeds the message. Missing in older roadmaps. */
+    purpose?: { gate: string; title: string; text: string } | null;
   };
   /** What to create and what to sell, each with a short explanation of how and why. */
   game: { create: { title: string; detail: string }[]; sell: { title: string; detail: string }[] };
