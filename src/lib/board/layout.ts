@@ -10,7 +10,7 @@
 
 /** Screens that get the spatial board by default. Everything else reads vertically. */
 export const BOARD_QUERY =
-  "(min-width: 1180px) and (min-height: 620px) and (hover: hover) and (pointer: fine)";
+  "(min-width: 1180px) and (min-height: 560px) and (hover: hover) and (pointer: fine)";
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 /** Width of the idea index when open. The camera frames around it. */
