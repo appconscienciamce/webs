@@ -5,7 +5,7 @@ import { useState } from 'react';
 /**
  * Testimonial videos, three across on desktop and stacked on mobile.
  *
- * The videos are unlisted YouTube uploads. Six iframes loading at once is a
+ * The videos are unlisted YouTube uploads. Five iframes loading at once is a
  * lot of weight for a section most readers scroll past, so each card starts as
  * a poster with a play button and only mounts its iframe once clicked.
  */
@@ -23,7 +23,6 @@ const TESTIMONIALS: Testimonial[] = [
   { id: 'gonzalo', name: 'Gonzalo', videoId: 'ElEjtQWUoM4' },
   { id: 'nicolas', name: 'Nicolás', videoId: 'DFetk1jh2Ac' },
   { id: 'denise', name: 'Denise', videoId: 'Z9HtD4_jbUc' },
-  { id: 'laureano', name: 'Laureano', videoId: '8u1wb35RSbA' },
   { id: 'daniel', name: 'Daniel', videoId: '2XxkjfUsiwE' },
 ];
 

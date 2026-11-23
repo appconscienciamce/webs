@@ -439,7 +439,6 @@ export const bootcamp: BootcampContent = {
       { name: "Gonzalo", videoId: "ElEjtQWUoM4" },
       { name: "Nicolás", videoId: "DFetk1jh2Ac" },
       { name: "Denise", videoId: "Z9HtD4_jbUc" },
-      { name: "Laureano", videoId: "8u1wb35RSbA" },
       { name: "Daniel", videoId: "2XxkjfUsiwE" },
     ],
     galleryTitle: "Trabajo cercano, 1 a 1",
