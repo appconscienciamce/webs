@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { type LoginState, login } from "@/app/roadmap/actions";
+import { type LoginState, login } from "@/app/(bootcamp)/roadmap/actions";
 import { portal } from "@/content/portal";
 
 const copy = portal.login;
