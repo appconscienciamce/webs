@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { logout } from "@/app/roadmap/actions";
+import { logout } from "@/app/(bootcamp)/roadmap/actions";
 import { PortalView } from "@/components/roadmap/portal-view";
 import { Win } from "@/components/roadmap/win";
 import { portal } from "@/content/portal";
