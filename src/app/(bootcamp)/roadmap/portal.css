@@ -2813,6 +2813,38 @@ details[open] > summary > .accordion-chevron {
   .editor-foot .btn {
     flex: 1 1 auto;
   }
+
+  /*
+   * 30-day calendar on phones: 7 columns of at least 44px plus gaps and padding added up to ~390px, wider
+   * than a 375px screen, so the last column was cut off. Columns now shrink to fit and the card keeps
+   * less side padding so the days get the width.
+   */
+  .calendar {
+    padding: 14px 8px;
+    border-radius: 18px;
+  }
+
+  .cal-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .cal-day {
+    min-height: 58px;
+    padding: 6px 1px 4px;
+    border-radius: 11px;
+  }
+
+  .cal-num {
+    min-width: 26px;
+    height: 26px;
+    font-size: 15px;
+  }
+
+  .cal-kind {
+    width: 15px;
+    height: 15px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
