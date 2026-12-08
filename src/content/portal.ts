@@ -57,6 +57,18 @@ export const portal = {
       game: "Tu juego",
       route: "Tus 30 días",
       answers: "Tus respuestas",
+      classes: "Clases",
+    },
+    /** Bootcamp recordings (Fathom share ids), open to every buyer to watch again. */
+    classes: {
+      kicker: "Las grabaciones del bootcamp",
+      title: "Clases",
+      lead: "Volvé a ver las dos clases cuando quieras, para seguir teniendo clics internos y claridad para accionar.",
+      open: "Abrir en otra pestaña",
+      items: [
+        { id: "dia-1", title: "Día 1", fathomId: "oi84KLpm7AC5NV_HtX2sGnPxivjzrLdW" },
+        { id: "dia-2", title: "Día 2", fathomId: "rdrxm22zxiYWQDfFqMqWuaWFSULpyZ9k" },
+      ],
     },
     shell: {
       menu: "Menú",
@@ -76,6 +88,7 @@ export const portal = {
       juego: "mi-juego.txt",
       ruta: "mis-30-dias.txt",
       respuestas: "mis-respuestas.txt",
+      clases: "clases.mp4",
     },
     home: {
       kicker: "Tu roadmap y el mapa de tu alma",

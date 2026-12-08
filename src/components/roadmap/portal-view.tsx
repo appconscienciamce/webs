@@ -43,6 +43,7 @@ export function PortalView({ portal, footer, mode = "remote" }: { portal: Portal
   if (answers) {
     sections.push({ id: "respuestas", label: copy.nav.answers, file: copy.files.respuestas, content: <AnswersSection answers={answers} /> });
   }
+  sections.push({ id: "clases", label: copy.nav.classes, file: copy.files.clases, content: <ClassesSection /> });
 
   return (
     <DaysProvider mode={mode} total={plan?.route?.days.length ?? 0} initialDays={portal.days ?? []}>
@@ -565,6 +566,41 @@ function AnswersSection({ answers }: { answers: RoadmapAnswers }) {
             </summary>
             <p className="accordion-a">{answers[key]}</p>
           </details>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** The bootcamp recordings, embedded from Fathom so buyers can watch them again inside the portal. */
+function ClassesSection() {
+  const classes = copy.classes;
+  return (
+    <>
+      <SectionHead kicker={classes.kicker} title={classes.title} lead={classes.lead} />
+      <div className="portal-classes">
+        {classes.items.map((item) => (
+          <article key={item.id} className="portal-card portal-class">
+            <p className="portal-card-label">{item.title}</p>
+            <div className="portal-video">
+              <iframe
+                src={`https://fathom.video/embed/${item.fathomId}`}
+                title={`${classes.title} · ${item.title}`}
+                loading="lazy"
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+            <a
+              href={`https://fathom.video/share/${item.fathomId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="portal-class-link"
+            >
+              {classes.open}
+              <Icon name="expand" />
+            </a>
+          </article>
         ))}
       </div>
     </>
