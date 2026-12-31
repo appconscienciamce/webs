@@ -353,7 +353,7 @@ h1:focus,
 }
 
 .entrance-title h1 {
-  width: min(70vw, 30rem);
+  width: min(62vw, 30rem);
   padding: 10px 0 6px;
 }
 
@@ -496,7 +496,7 @@ h1:focus,
   justify-items: center;
   align-content: center;
   gap: 6px;
-  width: min(62vw, 300px);
+  width: min(84vw, 340px);
   height: 34%;
   border-radius: 24px;
   text-align: center;
@@ -514,11 +514,11 @@ h1:focus,
 }
 
 .loop-club {
-  top: calc(50% - var(--length) * 0.58);
+  top: calc(50% - var(--length) * 0.67);
 }
 
 .loop-trip {
-  top: calc(50% + var(--length) * 0.47);
+  top: calc(50% + var(--length) * 0.5);
 }
 
 .loop-status {
@@ -531,6 +531,14 @@ h1:focus,
 .loop-name {
   font-size: clamp(1.75rem, 1rem + 3.4vw, 3.5rem);
   text-shadow: 0 0 24px var(--ink);
+}
+
+/* On a phone each name takes one line, so the eagle has air above and below. */
+@media (max-width: 799px) {
+  .loop-name {
+    font-size: clamp(1.3125rem, 6.7vw, 2.25rem);
+    white-space: nowrap;
+  }
 }
 
 .loop .button {
@@ -1967,7 +1975,7 @@ h1:focus,
   position: absolute;
   top: 31px;
   left: var(--gutter);
-  width: min(43vw, 260px);
+  width: min(40vw, 100vw - 207px, 260px);
 }
 
 .dawn-title {
@@ -1978,9 +1986,10 @@ h1:focus,
   letter-spacing: -0.03em;
 }
 
+/* The logo, the first words and the switch of the music share the line. */
 .dawn-title span {
   justify-self: end;
-  padding-right: var(--gutter);
+  padding-right: calc(max(12px, var(--gutter) - 8px) + 54px);
 }
 
 .dawn-title em {

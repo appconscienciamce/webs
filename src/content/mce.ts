@@ -45,6 +45,9 @@ export const isOpen: Record<ApplicationKind, boolean> = {
   clase_2027: published.masterclass,
 };
 
+/** Reminds the team, on test versions, that a closed form sends nothing. The public pages do not show it. */
+export const showsPreviewNote = (open: boolean) => !open && process.env.VERCEL_ENV !== "production";
+
 export const robotsFor = (open: boolean) => ({ index: open, follow: open });
 
 /** Longest answer, with room for the rest of the note it becomes in the Panel. */

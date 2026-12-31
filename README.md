@@ -67,7 +67,7 @@ Only the home changes with the domain: the rewrites are in `next.config.mjs`.
 - `MCE_INTAKE_URL` and `MCE_INTAKE_TOKEN`: where the forms are delivered. The applications become leads in the Panel; the endpoint is documented in the repo of the backend. Set both before opening anything.
 - Before opening `masterclass`, send one registration and its map, and check that both show up in the Panel.
 - WhatsApp groups: `eventThanks.group`, `clubThanks.group` and `tripThanks.group` in `src/content/mce.ts`. Without a link, the button does not show once the page is open.
-- `public/mce/musica.m4a` is an original piece made for these pages. The moon comes from NASA's public domain map.
+- The music is the track of the bootcamp (`public/media/audio`), set in `src/mce/music.tsx`. The moon comes from NASA's public domain map.
 
 ## Design notes
 

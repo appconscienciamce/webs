@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { formNotes, groupNotes, published, trip, tripThanks } from "@/content/mce";
+import { formNotes, groupNotes, published, trip, tripThanks, showsPreviewNote } from "@/content/mce";
 import { Arrived } from "@/mce/arrived";
 import { GroupButton } from "@/mce/group-button";
 
@@ -14,7 +14,7 @@ export default function TripThanksPage() {
       <Link href="/mce" className="link">
         {tripThanks.back}
       </Link>
-      {!published.club && <p className="form-note">{formNotes.previewSent}</p>}
+      {showsPreviewNote(published.club) && <p className="form-note">{formNotes.previewSent}</p>}
     </Arrived>
   );
 }
