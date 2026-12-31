@@ -22,10 +22,10 @@ type Answers = (Answer | undefined)[];
 
 function suggestion({ lowest, allTied }: StartingMap) {
   const names = lowest.map((area) => area.name);
-  if (names.length === 0) return "Tocá la luna del área por la que querés empezar.";
-  if (allTied) return "Tus cuatro lunas brillan igual. Tocá la que quieras hacer crecer primero.";
-  if (names.length === 1) return `${names[0]} es la luna con más lugar para crecer. Podés empezar por ahí o tocar otra.`;
-  return `${names.slice(0, -1).join(", ")} y ${names.at(-1)} son las lunas con más lugar para crecer. Tocá por cuál empezás.`;
+  if (names.length === 0) return "Cada luna tiene su primer paso. Elegí por cuál empezás.";
+  if (allTied) return "Tus cuatro lunas brillan igual. Elegí la que quieras hacer crecer primero.";
+  if (names.length === 1) return `${names[0]} es la luna con más lugar para crecer. Podés empezar por ahí o por otra.`;
+  return `${names.slice(0, -1).join(", ")} y ${names.at(-1)} son las lunas con más lugar para crecer. Elegí por cuál empezás.`;
 }
 
 export function MapView() {
@@ -163,6 +163,9 @@ function AreaMoon({ result, order, chosen, onChoose }: { result: AreaScore; orde
         <b aria-hidden="true">{score === null ? "–" : Math.round(shown)}</b>
       </span>
       <small>{phrase}</small>
+      <span className="area-open" aria-hidden="true">
+        {chosen ? "Lo estás viendo" : "Ver primer paso"}
+      </span>
     </button>
   );
 }
@@ -180,10 +183,19 @@ function MapResult({
   headingRef: React.RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
 }) {
-  const [chosen, setChosen] = useState<AreaId | null>(map.lowest.length === 1 ? map.lowest[0].id : null);
-  const area = AREAS.find(({ id }) => id === chosen);
-  const [commitment, setCommitment] = useState(area?.commitment ?? "");
+  /** The area on screen, or the four of them. */
+  const [open, setOpen] = useState<AreaId | "all">(map.lowest.length === 1 ? map.lowest[0].id : "all");
+  const area = AREAS.find(({ id }) => id === open);
+  /** Looking at an area is not choosing it: that takes writing in it, picking a day or starting there. */
+  const [picked, setPicked] = useState<AreaId | null>(null);
+  const [written, setWritten] = useState<Partial<Record<AreaId, string>>>({});
   const [day, setDay] = useState<string | null>(null);
+  const sheetRef = useRef<HTMLElement>(null);
+
+  const commitmentOf = (one: (typeof AREAS)[number]) => written[one.id] ?? one.commitment;
+  const saved = AREAS.find(({ id }) => id === (picked ?? open));
+  const chosen = saved?.id ?? null;
+  const commitment = saved ? commitmentOf(saved) : "";
 
   // Saved on arrival, and again a moment after each change.
   const first = useRef(true);
@@ -199,9 +211,10 @@ function MapResult({
     return () => clearTimeout(later);
   }, [signupId, map, answers, chosen, commitment, day]);
 
-  const choose = (id: AreaId) => {
-    setChosen(id);
-    setCommitment(AREAS.find((one) => one.id === id)!.commitment);
+  /** From the sky, the answer is further down: go to it. */
+  const show = (id: AreaId | "all") => {
+    setOpen(id);
+    sheetRef.current?.scrollIntoView({ behavior: matchMedia(STILL).matches ? "auto" : "smooth", block: "start" });
   };
 
   return (
@@ -210,11 +223,15 @@ function MapResult({
         <h1 ref={headingRef} tabIndex={-1}>
           <NamedTitle parts={event.map.title} />
         </h1>
-        <div className="area-moons" role="group" aria-label="Tus cuatro áreas. Tocá una para empezar por ahí.">
+        <p className="result-hint">Tocá una luna para ver su primer paso.</p>
+        <div className="area-moons" role="group" aria-label="Tus cuatro áreas. Tocá una para ver su primer paso.">
           {map.areas.map((result, i) => (
-            <AreaMoon key={result.area.id} result={result} order={i} chosen={chosen === result.area.id} onChoose={() => choose(result.area.id)} />
+            <AreaMoon key={result.area.id} result={result} order={i} chosen={open === result.area.id} onChoose={() => show(result.area.id)} />
           ))}
         </div>
+        <button type="button" className="button button-quiet result-all" aria-pressed={open === "all"} onClick={() => show("all")}>
+          Ver las cuatro
+        </button>
         <Bars areas={map.areas} chosen={chosen} />
         {map.habit && (
           <p className="result-habit">
@@ -223,11 +240,49 @@ function MapResult({
         )}
       </section>
 
-      <section className="result-sheet">
+      <section className="result-sheet" ref={sheetRef}>
         <h2>
           Por dónde <em>empezar</em>
         </h2>
         <p className="result-why">{suggestion(map)}</p>
+
+        <div className="area-tabs" role="group" aria-label="Qué área querés ver">
+          {map.areas.map(({ area: one, score }) => (
+            <button key={one.id} type="button" aria-pressed={open === one.id} onClick={() => setOpen(one.id)}>
+              <Moon lit={(score ?? 0) / 100} />
+              {one.name}
+            </button>
+          ))}
+          <button type="button" aria-pressed={open === "all"} onClick={() => setOpen("all")}>
+            Ver las cuatro
+          </button>
+        </div>
+
+        {open === "all" && (
+          <ul className="area-steps">
+            {map.areas.map(({ area: one, score, phrase }) => (
+              <li key={one.id}>
+                <Moon lit={(score ?? 0) / 100} />
+                <h3>
+                  {one.name} <small>{score === null ? phrase : `${score} de 100`}</small>
+                </h3>
+                <p className="area-step">{one.firstStep}</p>
+                <p className="area-review">En siete días: {one.review}</p>
+                <button
+                  type="button"
+                  className="link"
+                  aria-label={`Empezar por ${one.name}`}
+                  onClick={() => {
+                    setPicked(one.id);
+                    show(one.id);
+                  }}
+                >
+                  Empezar por acá
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {area && (
           <div className="result-plan" key={area.id}>
@@ -239,11 +294,17 @@ function MapResult({
             </div>
             <div className="result-commitment">
               <label htmlFor="commitment">Esta semana voy a</label>
-              <textarea id="commitment" rows={2} maxLength={160} value={commitment} onChange={(e) => setCommitment(e.target.value)} />
+              <textarea id="commitment" rows={2} maxLength={160} value={commitmentOf(area)} onChange={(e) => {
+                setPicked(area.id);
+                setWritten({ ...written, [area.id]: e.target.value });
+              }} />
               <p id="day">el día</p>
               <div className="result-days" role="group" aria-labelledby="day">
                 {DAYS.map((name) => (
-                  <button key={name} type="button" aria-pressed={day === name} aria-label={name} onClick={() => setDay(day === name ? null : name)}>
+                  <button key={name} type="button" aria-pressed={day === name} aria-label={name} onClick={() => {
+                    setPicked(area.id);
+                    setDay(day === name ? null : name);
+                  }}>
                     <span className="day-short">{name.slice(0, 3)}</span>
                     <span className="day-full">{name}</span>
                   </button>

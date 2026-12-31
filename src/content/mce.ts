@@ -20,8 +20,8 @@ export type FormCopy = {
   fields: Field[];
   submit: string;
   sending: string;
-  /** Page that opens once the form was received, through the portal. `photo` is what is seen on the way. */
-  thanks: { href: string; photo: string };
+  /** Page that opens once the form was received, through the portal. `photo` (`upright` on phones) is seen on the way: the same one that waits there. */
+  thanks: { href: string; photo: string; upright?: string };
 };
 
 /** The second part is set in the italic serif. */
@@ -137,7 +137,7 @@ export const club = {
     fields: [...contactFields, { name: "reason", label: "¿Qué querés trabajar en el Club?", type: "textarea" }],
     submit: "Enviar mi aplicación",
     sending: "Enviando",
-    thanks: { href: "/mce/club/gracias", photo: "/mce/ronda-desierto-ancha.webp" },
+    thanks: { href: "/mce/club/gracias", photo: "/mce/ronda-desierto-ancha.webp", upright: "/mce/ronda-desierto.webp" },
   } satisfies FormCopy,
 };
 
