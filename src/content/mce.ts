@@ -37,7 +37,7 @@ export type Photo = { src: string; alt: string; big?: boolean };
  * While false, those pages stay out of search engines and never send a form: the confirmation says so.
  * Before opening one, set MCE_INTAKE_URL and check that it takes that form: otherwise people get an error.
  */
-export const published = { club: false, masterclass: false };
+export const published = { club: true, masterclass: false };
 
 export const isOpen: Record<ApplicationKind, boolean> = {
   club_mce: published.club,
