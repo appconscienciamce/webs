@@ -1,0 +1,2863 @@
+/* Black, white and the silver of the logo. Colour comes only from the photos: no gold. */
+:root {
+  --ink: #0b0b0b;
+  --ink-2: #171717;
+  --line: #323232;
+  --edge: #7c7c79;
+  --paper: #f5f5f3;
+  --soft: #b4b4b1;
+  --silver: #d3d3d0;
+  --panel: #e6e6e3;
+  --accent: var(--paper);
+  --gutter: clamp(20px, 4vw, 64px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fill: var(--paper);
+  --on-fill: var(--ink);
+  --button: linear-gradient(#fff, #ecece9 55%, #bcbcb8);
+  --button-halo: rgb(255 255 255 / 0.2);
+  --point: #55554f;
+  /* The silver of the logo, for the word that turns in each title. It repeats: both ends match. */
+  --platinum: linear-gradient(90deg, #8f8f8c, #fff 20%, #c4c4c1 38%, #868683 52%, #f6f6f4 70%, #aaaaa7 88%, #8f8f8c);
+  color-scheme: dark;
+}
+
+/* The light pages of the notebook. */
+.sheet {
+  --soft: #565653;
+  --line: #d0d0cc;
+  --accent: var(--ink);
+  --fill: var(--ink);
+  --on-fill: var(--paper);
+  --button: linear-gradient(#4a4a47, #1c1c1b 55%, #0b0b0b);
+  --button-halo: rgb(11 11 11 / 0.18);
+  --point: #fff;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  background: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 24px;
+}
+
+body {
+  min-height: 100svh;
+  background: var(--ink);
+  color: var(--paper);
+  font: 400 1.0625rem/1.5 var(--font-sans), sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+iframe {
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+.loop-name,
+.passage-arrival p,
+.result-first,
+.sealed strong {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+em {
+  font-family: var(--font-serif), serif;
+  font-size: 1.1em;
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+
+.loop-name em,
+.sealed em,
+.passage-heading em,
+.apply h1 em,
+.threshold h1 em,
+.arrived h1 em,
+.route h2 em,
+.registration h2 em {
+  /* The padding keeps the slanted letters inside the painted box. */
+  margin: 0 -0.14em;
+  padding: 0.12em 0.14em;
+  background: var(--platinum) 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+@keyframes gleam {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loop-name em,
+  .sealed em,
+  .passage-heading em,
+  .apply h1 em,
+  .threshold h1 em,
+  .arrived h1 em,
+  .route h2 em,
+  .registration h2 em {
+    animation: gleam 14s linear infinite;
+  }
+}
+
+h1:focus,
+.form-sent:focus,
+.form-error:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.lead {
+  max-width: 34em;
+  color: var(--soft);
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.3125rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.arrow {
+  width: 1.3em;
+  height: 1.3em;
+  flex: none;
+  transition: transform 0.25s var(--ease);
+}
+
+/* The button of the bootcamp, in white: metal that catches the light, and points that rise through it. */
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 26px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--button);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.5),
+    0 2px 6px rgb(0 0 0 / 0.3),
+    0 0 22px var(--button-halo);
+  color: var(--on-fill);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.3s;
+}
+
+.button:active {
+  transform: scale(0.96);
+}
+
+.btn-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-label svg {
+  width: 1.15em;
+  height: 1.15em;
+  transition: transform 0.3s var(--ease);
+}
+
+.btn-points {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.btn-points i {
+  position: absolute;
+  bottom: -4px;
+  left: calc(var(--x) * 1%);
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--point);
+  opacity: 0;
+}
+
+@keyframes rise {
+  15% {
+    opacity: var(--strength);
+  }
+
+  85% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-55px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-points i {
+    animation: rise var(--time) var(--wait, 0s) ease-in-out infinite;
+  }
+}
+
+.btn-points i:nth-child(1) { --x: 10; --strength: 0.9; --time: 2.35s; --wait: 0.2s; }
+.btn-points i:nth-child(2) { --x: 30; --strength: 0.6; --time: 2.5s; --wait: 0.5s; }
+.btn-points i:nth-child(3) { --x: 25; --strength: 0.7; --time: 2.2s; --wait: 0.1s; }
+.btn-points i:nth-child(4) { --x: 44; --strength: 0.5; --time: 2.05s; }
+.btn-points i:nth-child(5) { --x: 50; --strength: 0.9; --time: 1.9s; }
+.btn-points i:nth-child(6) { --x: 75; --strength: 0.45; --time: 1.5s; --wait: 1.5s; }
+.btn-points i:nth-child(7) { --x: 88; --strength: 0.8; --time: 2.2s; --wait: 0.2s; }
+.btn-points i:nth-child(8) { --x: 58; --strength: 0.7; --time: 2.25s; --wait: 0.2s; }
+.btn-points i:nth-child(9) { --x: 97; --strength: 0.5; --time: 2.6s; --wait: 0.1s; }
+.btn-points i:nth-child(10) { --x: 65; --strength: 0.9; --time: 2.5s; --wait: 0.2s; }
+
+@keyframes draw-arrow {
+  from {
+    stroke-dasharray: 0 20;
+  }
+
+  to {
+    stroke-dasharray: 20 0;
+  }
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.footer {
+  padding: 32px var(--gutter) calc(32px + env(safe-area-inset-bottom));
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.brand {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 16px var(--gutter);
+}
+
+.logo {
+  width: 100%;
+  height: auto;
+}
+
+.brand {
+  align-items: center;
+  min-height: 76px;
+}
+
+.brand .logo {
+  width: min(250px, 100vw - 2 * var(--gutter) - 104px);
+}
+
+.brand a {
+  position: absolute;
+  left: var(--gutter);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* The logo needs the room: on a phone only the arrow shows. */
+@media (max-width: 599px) {
+  .brand a span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.brand .arrow {
+  rotate: 180deg;
+}
+
+/* The entrance: the symbol of the brand, drawn with the photos of its people */
+
+.entrance {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100svh;
+  min-height: 640px;
+  overflow: hidden;
+}
+
+.entrance-title {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: calc(20px + env(safe-area-inset-top)) var(--gutter) 0;
+  text-align: center;
+}
+
+.entrance-title h1 {
+  width: min(70vw, 30rem);
+  padding: 10px 0 6px;
+}
+
+.entrance-title p {
+  max-width: 20em;
+  color: var(--soft);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* The size of the symbol. Upright on a phone: Club above, trip below. */
+.infinity {
+  --length: 42cqh;
+  --width: min(38cqw, 31cqh);
+  --card: clamp(42px, min(14.5cqw, 9.6cqh), 84px);
+  position: relative;
+  container-type: size;
+}
+
+.infinity-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1300px;
+}
+
+.infinity-scene,
+.card {
+  transform-style: preserve-3d;
+}
+
+.infinity-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* The script reads the symbol's size from here. */
+.infinity-size {
+  position: absolute;
+  width: var(--length);
+  height: var(--width);
+  visibility: hidden;
+}
+
+.card {
+  position: absolute;
+  top: calc(50% - var(--card) * 2 / 3);
+  left: calc(50% - var(--card) / 2);
+  width: var(--card);
+  aspect-ratio: 3 / 4;
+  transform: translate3d(
+      calc(var(--across) * var(--width)),
+      calc(var(--along) * var(--length)),
+      calc(var(--depth) * 120px)
+    )
+    rotateY(var(--turn));
+}
+
+.card-side {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--ink);
+  backface-visibility: hidden;
+}
+
+/* Waits for the script, which opens the photos out from the eagle. If it never arrives, they show by themselves. */
+@keyframes hold {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .infinity:not([data-live]) .card {
+    animation: hold 4s step-end;
+  }
+}
+
+.card-side + .card-side {
+  transform: rotateY(180deg);
+}
+
+.card-side img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The crossing of the logo sits on the crossing of the photos. */
+.mark {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: min(var(--card) * 2.35, 40cqh - 112px);
+  height: auto;
+  aspect-ratio: 560 / 549;
+  transform: translate(-50%, 30%);
+  pointer-events: none;
+}
+
+/* It follows the pointer from its place, and the light of the metal goes with it. */
+.eagle {
+  position: relative;
+  will-change: transform;
+}
+
+.eagle img {
+  width: 100%;
+  height: auto;
+}
+
+.eagle-light {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: url("/media/brand/atlas-sticker.webp") center / 100% 100%;
+  mask: url("/media/brand/atlas-sticker.webp") center / 100% 100%;
+  background: radial-gradient(circle at var(--light-x, 50%) var(--light-y, 45%), rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.2) 28%, rgb(0 0 0 / 0.35) 70%);
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.eagle[data-lit] .eagle-light {
+  opacity: 1;
+}
+
+/* The photos go dark behind the logo, so nothing shows through its openings. */
+.mark-shade::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  background: radial-gradient(closest-side, var(--ink) 68%, transparent);
+}
+
+.loop {
+  position: absolute;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  width: min(62vw, 300px);
+  height: 34%;
+  border-radius: 24px;
+  text-align: center;
+  isolation: isolate;
+  transform: translate(-50%, -50%);
+}
+
+/* The words may cross a photo: it goes dark behind them. */
+.loop::before {
+  content: "";
+  position: absolute;
+  inset: -8% -12%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(11 11 11 / 0.92) 45%, transparent);
+}
+
+.loop-club {
+  top: calc(50% - var(--length) * 0.58);
+}
+
+.loop-trip {
+  top: calc(50% + var(--length) * 0.47);
+}
+
+.loop-status {
+  color: var(--silver);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.loop-name {
+  font-size: clamp(1.75rem, 1rem + 3.4vw, 3.5rem);
+  text-shadow: 0 0 24px var(--ink);
+}
+
+.loop .button {
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 18px;
+  font-size: 0.9375rem;
+}
+
+/* The closed offer: a plate of dark metal with a light that goes round its edge. */
+.sealed {
+  position: relative;
+  justify-self: center;
+  overflow: hidden;
+  margin: 34px var(--gutter) calc(14px + env(safe-area-inset-bottom));
+  padding: 1px;
+  border-radius: 18px;
+  background: #4b4b49;
+  box-shadow: 0 0 34px rgb(255 255 255 / 0.09);
+  cursor: default;
+  user-select: none;
+}
+
+.sealed::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 110%;
+  aspect-ratio: 1;
+  background: conic-gradient(transparent 8%, #fff 20%, transparent 32% 58%, #d3d3d0 70%, transparent 82%);
+  translate: -50% -50%;
+}
+
+.sealed-plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 26px 9px 10px;
+  overflow: hidden;
+  border-radius: 17px;
+  background: linear-gradient(100deg, #232322, #0f0f0f 45%, #1b1b1a);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+
+/* A reflection crosses the plate. */
+.sealed-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.14) 50%, transparent 62%);
+  transform: translateX(-100%);
+}
+
+.sealed-lock {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 10px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #fff, #b1b1ae 45%, #f1f1ef 62%, #8b8b88);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.6),
+    0 2px 8px rgb(0 0 0 / 0.6);
+  color: var(--ink);
+  transition: box-shadow 0.5s;
+}
+
+.sealed strong {
+  display: block;
+  font-size: 1.375rem;
+  line-height: 1.1;
+}
+
+.sealed p > span {
+  color: var(--soft);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+@keyframes orbit {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes glint {
+  30%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sealed::before {
+    animation: orbit 9s linear infinite;
+  }
+
+  .sealed-plate::after {
+    animation: glint 7s 2s var(--ease) infinite;
+  }
+}
+
+/* Short phones: a little taller than the screen, with a smaller plate, so the logo keeps its size. */
+@media (max-width: 799px) and (max-height: 740px) {
+  .entrance {
+    min-height: 700px;
+  }
+
+  .entrance-title {
+    padding-top: calc(10px + env(safe-area-inset-top));
+    gap: 2px;
+  }
+
+  .sealed {
+    margin-block: 22px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .sealed-plate {
+    padding-block: 6px;
+  }
+
+  .sealed-lock {
+    width: 38px;
+    height: 38px;
+    padding: 8px;
+  }
+
+  .sealed strong {
+    font-size: 1.1875rem;
+  }
+}
+
+@media (hover: hover) {
+  /* It never moves: it only catches more light. */
+  .sealed:hover .sealed-lock {
+    box-shadow:
+      inset 0 0 0 1px #fff,
+      0 2px 8px rgb(0 0 0 / 0.6),
+      0 0 22px rgb(255 255 255 / 0.5);
+  }
+
+  .button:hover {
+    --button-halo: rgb(255 255 255 / 0.42);
+  }
+
+  .sheet .button:hover {
+    --button-halo: rgb(11 11 11 / 0.4);
+  }
+
+  .button:hover svg {
+    transform: translateX(3px);
+  }
+
+  .button:hover path {
+    animation: draw-arrow 0.7s linear;
+  }
+
+  .wall li:hover img {
+    scale: 1.07;
+  }
+}
+
+@media (min-width: 800px) {
+  .infinity {
+    --length: min(40cqw, 92cqh);
+    --width: min(35cqh, 19cqw);
+    --card: clamp(72px, min(8.2cqw, 18cqh), 136px);
+  }
+
+  .card {
+    transform: translate3d(
+        calc(var(--along) * var(--length)),
+        calc(var(--across) * var(--width)),
+        calc(var(--depth) * 160px)
+      )
+      rotateY(var(--turn));
+  }
+
+  .mark {
+    width: calc(var(--card) * 2.7);
+    transform: translate(-50%, 23%);
+  }
+
+  .loop {
+    top: 50%;
+    gap: 12px;
+    width: min(23vw, 380px);
+    height: 62%;
+  }
+
+  .loop-name {
+    font-size: clamp(1.75rem, 2.9vw, 3.125rem);
+  }
+
+  .loop-club {
+    left: calc(50% - var(--length) * 0.65);
+  }
+
+  .loop-trip {
+    left: calc(50% + var(--length) * 0.65);
+  }
+
+  .loop .button {
+    min-height: 54px;
+    padding: 0 26px;
+    font-size: 1.0625rem;
+  }
+
+  .sealed {
+    margin-block: 8px 26px;
+  }
+
+  .sealed strong {
+    font-size: 1.5625rem;
+  }
+
+  .sealed p > span {
+    font-size: 0.9375rem;
+  }
+}
+
+/* The trip: through the door of the temple and into the desert */
+
+.passage {
+  height: 300svh;
+}
+
+/* As tall as the screen with the browser bars hidden, so no strip shows below when they go. */
+.passage-view {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+}
+
+.passage-desert {
+  /* The sand must not read as gold when it fills the screen. */
+  filter: saturate(0.55);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+
+/* The cut for wide screens starts lower in the photo. */
+@media (min-aspect-ratio: 1) {
+  .passage-desert {
+    object-position: 50% 58%;
+  }
+}
+
+/* The doorway sits a little right of the middle of its photo: this centres it on the screen. */
+.passage-door {
+  position: absolute;
+  top: -4lvh;
+  left: calc(50% - 38.6lvh);
+  width: 72lvh;
+  height: 108lvh;
+  transform-origin: 53.6% 40%;
+}
+
+.passage-chamber img {
+  scale: 0.94;
+  translate: 2.5% 0;
+}
+
+/* On a wide screen the photo ends before the edges: the wall goes on in the dark. */
+.passage-wall,
+.passage-chamber {
+  box-shadow: 0 0 0 100vmax var(--ink);
+}
+
+.passage-chamber {
+  background: var(--ink);
+}
+
+.passage-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0 -1px;
+  background: linear-gradient(90deg, var(--ink), transparent 22%, transparent 86%, var(--ink));
+}
+
+.passage-glare {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.passage-heading {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 120px var(--gutter) calc(48px + 100lvh - 100svh);
+  background: linear-gradient(transparent, rgb(11 11 11 / 0.85));
+  text-align: center;
+  pointer-events: none;
+}
+
+.passage-heading h2 {
+  font-size: clamp(3.25rem, 1.9rem + 5.6vw, 7.5rem);
+}
+
+.passage-arrival {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding: clamp(72px, 14svh, 140px) var(--gutter) 160px;
+  background: linear-gradient(rgb(11 11 11 / 0.6), rgb(11 11 11 / 0.4) 55%, transparent);
+  text-align: center;
+}
+
+.passage-arrival p {
+  max-width: 15em;
+  font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3.25rem);
+  line-height: 1.08;
+  text-wrap: balance;
+  text-shadow: 0 1px 30px rgb(11 40 50 / 0.45);
+}
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: dense;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.wall li {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: var(--ink-2);
+}
+
+.wall img,
+.registration-photo img,
+.portal img,
+.threshold-photo img,
+.video img {
+  object-fit: cover;
+}
+
+.wall .big {
+  grid-column: span 2;
+  grid-row: span 2;
+  aspect-ratio: auto;
+}
+
+.wall img {
+  transition: scale 1.1s var(--ease);
+}
+
+.gallery {
+  position: relative;
+}
+
+/* The last photos sink into the black of the footer. */
+.gallery::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(200px, 42svh, 420px);
+  background: linear-gradient(transparent, rgb(11 11 11 / 0.28) 35%, rgb(11 11 11 / 0.72) 68%, var(--ink));
+  pointer-events: none;
+}
+
+.gallery + .footer {
+  text-align: center;
+}
+
+/* The button waits below the first photos, stays at the bottom of the screen, and leaves when the footer arrives. */
+.dock {
+  z-index: 1;
+  position: absolute;
+  inset: 70svh 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.dock .button {
+  position: sticky;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  margin-bottom: calc(20px + env(safe-area-inset-bottom));
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.5),
+    0 10px 40px 6px rgb(0 0 0 / 0.6);
+  pointer-events: auto;
+  transition:
+    transform 0.35s var(--ease),
+    opacity 0.25s,
+    visibility 0.25s;
+}
+
+.dock[data-away] .button {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+}
+
+.dock-end {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+}
+
+@media (min-width: 800px) {
+  .wall {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .wall .big:nth-of-type(1) {
+    grid-area: 1 / 1 / span 2 / span 2;
+  }
+
+  .wall .big:nth-of-type(6) {
+    grid-area: 1 / 5 / span 2 / span 2;
+  }
+
+  .wall .big:nth-of-type(11) {
+    grid-area: 3 / 3 / span 2 / span 2;
+  }
+}
+
+/* The photos light up as they come in. */
+@keyframes wake {
+  from {
+    opacity: 0.15;
+    transform: scale(1.18);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wall img {
+      animation: wake linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passage {
+    height: auto;
+  }
+
+  .passage-view {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .passage-door,
+  .passage-glare {
+    display: none;
+  }
+}
+
+/* Forms */
+
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.form-trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field span {
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 56px;
+  padding: 15px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 8px 8px 0 0;
+  background: var(--ink-2);
+  color: var(--paper);
+  font: inherit;
+  appearance: none;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+.field [aria-invalid],
+.phone-field [aria-invalid="true"] {
+  border-color: #ff8f7a;
+}
+
+/* The phone field of the bootcamp, dressed for the dark. */
+.phone-field {
+  display: grid;
+  gap: 2px;
+}
+
+.phone-field > label {
+  font-weight: 600;
+}
+
+.roadmap-hint {
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.phone-row {
+  position: relative;
+  display: flex;
+  gap: 8px;
+}
+
+.phone-trigger,
+.phone-field input {
+  min-height: 56px;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 8px 8px 0 0;
+  background: var(--ink-2);
+  color: var(--paper);
+  font: inherit;
+  appearance: none;
+}
+
+.phone-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 15px 16px;
+}
+
+.phone-trigger {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 9px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.phone-field input:focus-visible,
+.phone-trigger:focus-visible,
+.phone-trigger[aria-expanded="true"] {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+.phone-flag {
+  width: 24px;
+  height: 16px;
+  flex: none;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.phone-dial,
+.phone-code {
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-caret {
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.phone-pop {
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto;
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--ink-2);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.7);
+}
+
+.phone-pop input {
+  background: var(--ink);
+}
+
+.phone-pop ::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+
+.phone-pop ul {
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.phone-pop li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.phone-pop li[aria-selected="true"] {
+  background: var(--line);
+}
+
+.phone-name {
+  flex: 1;
+}
+
+.phone-code,
+.phone-none {
+  color: var(--soft);
+}
+
+.phone-error {
+  margin-top: 4px;
+  color: #ff8f7a;
+  font-size: 0.875rem;
+}
+
+.form-error {
+  color: #ff8f7a;
+}
+
+.form-note {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.form-sent {
+  display: grid;
+  gap: 12px;
+}
+
+.form-sent .button,
+.form-sent .link {
+  justify-self: start;
+}
+
+.form-sent .button {
+  margin-top: 12px;
+}
+
+.form-sent h2 {
+  font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem);
+}
+
+.form-saved {
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+/* Club: video, who it is for, and the form */
+
+.apply {
+  display: grid;
+  gap: 56px;
+  padding: 16px var(--gutter) 96px;
+}
+
+.apply-body {
+  display: grid;
+  gap: 20px;
+}
+
+.apply h1,
+.threshold h1 {
+  font-size: clamp(3rem, 1.6rem + 5vw, 6rem);
+}
+
+.video {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  margin-top: 8px;
+  border-radius: 12px;
+  background: var(--ink-2);
+}
+
+.video iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video img {
+  object-position: 50% 22%;
+}
+
+.video > span {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.fit {
+  display: grid;
+  gap: 32px;
+  margin-top: 20px;
+}
+
+.fit h2 {
+  margin-bottom: 14px;
+  font-size: 1.3125rem;
+}
+
+.fit li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  line-height: 1.4;
+}
+
+.fit section + section {
+  color: var(--soft);
+}
+
+.apply-jump {
+  justify-self: start;
+}
+
+.apply-form > h2 {
+  margin-bottom: 24px;
+  font-size: 1.75rem;
+}
+
+@media (min-width: 900px) {
+  .apply {
+    grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr);
+    align-items: start;
+    gap: clamp(40px, 5vw, 88px);
+  }
+
+  .apply-jump {
+    display: none;
+  }
+
+  .fit {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+
+  .apply-form {
+    padding-top: 12px;
+  }
+}
+
+/* Only where the whole form fits: on a short laptop a fixed one would hide its button. */
+@media (min-width: 900px) and (min-height: 860px) {
+  .apply-form {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+/* Trip application: the open door beside the form */
+
+.threshold {
+  display: grid;
+}
+
+.threshold-photo {
+  position: relative;
+  height: 40svh;
+  margin-top: -76px;
+}
+
+.threshold-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(11 11 11 / 0.6), transparent 30%, transparent 55%, var(--ink));
+}
+
+/* On a phone the title takes its place. */
+.threshold-photo figcaption {
+  display: none;
+}
+
+.threshold-photo img {
+  object-position: 50% 62%;
+}
+
+/* On a phone the title rides on the foot of the photo. */
+.threshold-body {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 14px;
+  margin-top: -64px;
+  padding: 0 var(--gutter) 72px;
+}
+
+.threshold .form,
+.threshold .form-sent {
+  margin-top: 16px;
+}
+
+.threshold h1 {
+  font-size: clamp(2.875rem, 2rem + 2.6vw, 4.5rem);
+}
+
+@media (min-width: 900px) {
+  .threshold {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .threshold {
+    margin-top: -76px;
+  }
+
+  .threshold-photo {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    margin: 0;
+  }
+
+  .threshold-photo::after {
+    background: linear-gradient(90deg, transparent 30%, rgb(11 11 11 / 0.12) 48%, rgb(11 11 11 / 0.45) 68%, rgb(11 11 11 / 0.82) 86%, var(--ink)), linear-gradient(rgb(11 11 11 / 0.6), transparent 25%);
+  }
+
+  .threshold-photo figcaption {
+    position: absolute;
+    bottom: 28px;
+    left: var(--gutter);
+    z-index: 1;
+    display: block;
+    font-size: 0.875rem;
+  }
+
+  .threshold-body {
+    align-content: center;
+    max-width: 680px;
+    min-height: 100svh;
+    margin-top: 0;
+    padding: 88px clamp(40px, 5vw, 88px) 32px;
+  }
+
+  .threshold .form {
+    gap: 14px;
+    margin-top: 4px;
+  }
+}
+
+/* Trip application received: the door opens and the whole horizon is there */
+
+.arrived {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+.arrived-photo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 78svh;
+}
+
+.arrived-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(11 11 11 / 0.5), transparent 24%, transparent 46%, rgb(11 11 11 / 0.62) 70%, var(--ink));
+}
+
+.arrived-photo img {
+  object-fit: cover;
+  object-position: 50% 70%;
+}
+
+.arrived-body {
+  position: relative;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: 16px;
+  padding: 0 var(--gutter) calc(40px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.arrived h1 {
+  font-size: clamp(3rem, 1.7rem + 5vw, 6.5rem);
+}
+
+.arrived .link {
+  display: inline-flex;
+  align-items: center;
+}
+
+@keyframes open-door {
+  from {
+    clip-path: inset(30% 44% 12% round 4px);
+  }
+}
+
+@keyframes walk-in {
+  from {
+    scale: 1.3;
+  }
+}
+
+@keyframes come-up {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrived-photo {
+    animation: open-door 1.6s 0.1s cubic-bezier(0.7, 0, 0.15, 1) backwards;
+  }
+
+  .arrived-photo img {
+    animation: walk-in 2.4s var(--ease) backwards;
+  }
+
+  .arrived-body > * {
+    animation: come-up 0.9s 1.1s var(--ease) backwards;
+  }
+
+  .arrived-body > * + * {
+    animation-delay: 1.25s;
+  }
+}
+
+@media (min-width: 900px) {
+  .arrived-photo {
+    height: 100svh;
+  }
+
+  .arrived-photo img {
+    object-position: 50% 74%;
+  }
+}
+
+/* The portal: everything fades, a stone door opens in the dark, and the next place is on the other side */
+
+.portal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.portal[data-open] {
+  display: block;
+}
+
+.portal-dark {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+}
+
+.portal-scene,
+.portal-beyond,
+.portal-light {
+  position: absolute;
+  inset: 0;
+}
+
+.portal-beyond img {
+  filter: saturate(0.6);
+}
+
+.portal-light {
+  background: radial-gradient(ellipse 60% 70% at 50% 45%, #fff, #e4e4e1 60%, #b9b9b5);
+}
+
+/* The doorway sits a little right of the middle of its photo: this centres it. Around it, the dark goes on. */
+.portal-door {
+  position: absolute;
+  top: -4lvh;
+  left: calc(50% - 38.6lvh);
+  width: 72lvh;
+  height: 108lvh;
+  box-shadow: 0 0 0 200vmax var(--ink);
+  transform-origin: 53.6% 46%;
+  will-change: transform;
+}
+
+.portal-door::after {
+  content: "";
+  position: absolute;
+  inset: 0 -1px;
+  background:
+    linear-gradient(90deg, var(--ink), transparent 22%, transparent 86%, var(--ink)),
+    linear-gradient(var(--ink), transparent 14%);
+}
+
+/* 2027. Each part is a scene that stays while the page scrolls, and hands over to the next in the same light or dark. */
+
+.dawn-view,
+.mist-view,
+.desert-view,
+.route-view {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cloud {
+  position: absolute;
+  background: url("/mce/bruma.webp") 50% / 100% 100%;
+  pointer-events: none;
+}
+
+/* The year stands on the desert */
+
+.dawn {
+  --year: 46.5vw;
+  height: 220svh;
+}
+
+.dawn-view {
+  /* First light on the horizon. */
+  background: radial-gradient(ellipse 90% 34% at 50% 40%, rgb(255 255 255 / 0.2), transparent) var(--ink);
+}
+
+.dawn-brand {
+  position: absolute;
+  top: 31px;
+  left: var(--gutter);
+  width: min(43vw, 260px);
+}
+
+.dawn-title {
+  display: grid;
+  justify-items: center;
+  padding-top: 16px;
+  font: 400 clamp(2.25rem, 1.3rem + 3.4vw, 4.5rem) / 1.02 var(--font-display), Georgia, serif;
+  letter-spacing: -0.03em;
+}
+
+.dawn-title span {
+  justify-self: end;
+  padding-right: var(--gutter);
+}
+
+.dawn-title em {
+  margin: -0.02em 0 0;
+  padding: 0.1em 0.18em;
+  font-size: var(--year);
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+}
+
+/* The words turn the photo into its negative, so the sky behind them has to be black. */
+h1.dawn-title {
+  color: #000;
+}
+
+.dawn-silver,
+.dawn-light,
+.dawn-negative {
+  position: absolute;
+  inset: 0 0 auto;
+  color: #fff;
+  pointer-events: none;
+}
+
+/* A negative of grey is grey: without colour and with more light, the sand comes out dark. */
+.dawn-silver {
+  mix-blend-mode: saturation;
+}
+
+.dawn-light {
+  mix-blend-mode: overlay;
+}
+
+.dawn-light > * {
+  opacity: 0.65;
+}
+
+.dawn-negative {
+  mix-blend-mode: difference;
+}
+
+.dawn-ground {
+  --ground: 236vw;
+  position: absolute;
+  left: calc(50% - var(--ground) * 0.45);
+  top: calc(16px + 2.6rem + var(--year) * 0.06);
+  width: var(--ground);
+  /* The group, as in dawn.tsx. */
+  transform-origin: 46.5% 38.3%;
+  will-change: transform;
+}
+
+.dawn-ground img {
+  width: 100%;
+  height: auto;
+  /* The sand of the photo reads as gold beside the silver. */
+  filter: saturate(0.42);
+}
+
+.dawn-body {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 120px var(--gutter) calc(30px + 100lvh - 100svh + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(11 11 11 / 0.72) 34%, rgb(11 11 11 / 0.94) 70%, var(--ink));
+  text-align: center;
+}
+
+.dawn-body > p:first-child {
+  max-width: 24em;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.dawn-date {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+/* The words never stand on the people. */
+@media (max-width: 899px) and (max-height: 740px) {
+  .dawn-ground {
+    --ground: 200vw;
+    top: calc(16px + 2.6rem + var(--year) * 0.1);
+  }
+
+  .dawn-body {
+    gap: 14px;
+    padding-top: 64px;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+  .dawn-ground {
+    --ground: 150vw;
+  }
+}
+
+@keyframes dawn {
+  from {
+    opacity: 0;
+    transform: translateY(46%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dawn-title em {
+    animation: dawn 1.8s 0.15s var(--ease) backwards;
+  }
+}
+
+/* Also a phone on its side. */
+@media (min-width: 900px), (min-width: 600px) and (max-height: 520px) {
+  .dawn {
+    --year: min(37vw, 60svh);
+  }
+
+  .dawn-brand {
+    top: calc(24px + (clamp(2.25rem, 1.3rem + 3.4vw, 4.5rem) - 17px) / 2);
+  }
+
+  .dawn-title {
+    padding-top: 24px;
+  }
+
+  .dawn-title span {
+    justify-self: center;
+    padding: 0;
+  }
+
+  .dawn-ground {
+    --ground: 103vw;
+    top: auto;
+    bottom: calc(100lvh - 100svh - var(--ground) * 0.442);
+    left: -1vw;
+  }
+
+  .dawn-body {
+    inset: auto auto 0 0;
+    justify-items: start;
+    width: min(46vw, 760px);
+    padding: 200px 0 calc(44px + 100lvh - 100svh) var(--gutter);
+    background: radial-gradient(ellipse at 0 100%, rgb(11 11 11 / 0.95) 30%, rgb(11 11 11 / 0.7) 48%, transparent 70%);
+    text-align: left;
+  }
+
+  .dawn-body > p:first-child {
+    max-width: 19em;
+    text-wrap: pretty;
+  }
+}
+
+/* The words stay beside the group, and below the year. */
+@media (min-width: 900px) and (max-width: 1199px), (min-width: 600px) and (max-width: 899px) and (max-height: 520px) {
+  .dawn {
+    --year: min(34vw, 53svh);
+  }
+
+  .dawn-body {
+    gap: 14px;
+    width: 40vw;
+    padding-bottom: calc(24px + 100lvh - 100svh);
+  }
+
+  .dawn-body > p:first-child {
+    max-width: 29vw;
+    font-size: clamp(0.9375rem, 1.7vw, 1.125rem);
+  }
+}
+
+/* On a wide and short screen the mountain comes up higher: this keeps the year readable. */
+@media (min-width: 900px) and (min-aspect-ratio: 17 / 10) {
+  .dawn-title em {
+    margin-top: -0.075em;
+  }
+
+  .dawn-ground {
+    bottom: calc(100lvh - 103svh - var(--ground) * 0.442);
+  }
+}
+
+/* Inside the light, the parts of life come out of the mist */
+
+.mist {
+  height: 360svh;
+}
+
+.mist-view {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(var(--paper), #d9dcdd 38%, #c9cdcf 62%, #e6e8e8);
+}
+
+.mist-body {
+  /* In front of the two that drift across the whole sky. */
+  z-index: 1;
+  position: relative;
+  display: grid;
+  gap: clamp(22px, 5svh, 64px);
+  width: 100%;
+  padding: 24px var(--gutter) calc(24px + 100lvh - 100svh);
+  text-align: center;
+}
+
+.mist h2,
+.desert h2,
+.registration h2 {
+  font-size: clamp(2.25rem, 1.3rem + 3.6vw, 5rem);
+}
+
+.mist h2 {
+  max-width: 13em;
+  justify-self: center;
+}
+
+.mist ul {
+  display: grid;
+  gap: clamp(14px, 3.2svh, 44px) clamp(32px, 6vw, 110px);
+}
+
+.mist li,
+.mist li > div {
+  position: relative;
+}
+
+.mist li > div {
+  z-index: var(--layer);
+}
+
+.mist h3 {
+  font-size: clamp(2.125rem, 1.1rem + 3.9vw, 5.25rem);
+  line-height: 1.05;
+}
+
+.mist li p {
+  color: #474744;
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.4375rem);
+}
+
+.mist-puff {
+  z-index: calc(var(--layer) + 1);
+  inset: -105% -26%;
+  background-image: url("/mce/nube.webp");
+}
+
+/* The same cloud, turned: no two look alike. */
+.mist li:nth-child(even) .mist-puff {
+  scale: -1 1;
+}
+
+.mist li:nth-child(3n) .mist-puff {
+  scale: 1.1 -1;
+}
+
+.mist-far,
+.mist-near {
+  left: -20%;
+  height: 80%;
+  min-width: 150%;
+  aspect-ratio: 7 / 4;
+}
+
+.mist-far {
+  top: -14%;
+  opacity: 0.75;
+}
+
+.mist-near {
+  bottom: -26%;
+  opacity: 0.9;
+}
+
+.mist .veil {
+  z-index: 1;
+}
+
+@media (min-width: 900px), (min-width: 600px) and (max-height: 520px) {
+  .mist ul {
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+  }
+}
+
+/* The four areas also fit a phone on its side. */
+@media (min-width: 600px) and (max-height: 520px) {
+  .mist h2 {
+    max-width: none;
+    font-size: 2rem;
+  }
+
+  .mist h3 {
+    font-size: 1.875rem;
+  }
+
+  .mist li p {
+    font-size: 1rem;
+  }
+}
+
+/* The mist opens on the desert */
+
+.desert {
+  height: 260svh;
+}
+
+.desert-photo {
+  position: absolute;
+  inset: 12% 0 auto;
+  width: 100%;
+  height: 88%;
+  object-fit: cover;
+  object-position: 34% 60%;
+  filter: saturate(0.62);
+  transform-origin: 40% 62%;
+}
+
+/* What is left of the mist: the sky of the photo has no edge. */
+.desert-haze {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--paper) 13%, rgb(245 245 243 / 0.82) 24%, rgb(245 245 243 / 0.52) 38%, transparent 60%);
+}
+
+.desert-words {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: clamp(48px, 9svh, 110px) var(--gutter) 0;
+  text-align: center;
+}
+
+.desert h2 {
+  max-width: 13em;
+}
+
+.desert-words p {
+  max-width: 24em;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.desert-left,
+.desert-right {
+  top: -14%;
+  right: -12%;
+  height: 130%;
+  min-width: 125%;
+  aspect-ratio: 7 / 4;
+  opacity: 0;
+}
+
+.desert-right {
+  top: -20%;
+  right: auto;
+  left: -12%;
+  scale: 1 -1;
+}
+
+.desert-night {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (min-aspect-ratio: 1) {
+  .desert-photo {
+    object-position: 50% 78%;
+  }
+}
+
+/* The map: Egypt engraved in dark stone, and a line of light down the Nile */
+
+.route {
+  height: 560svh;
+}
+
+.route-view {
+  --unit: 1.3px;
+  background: radial-gradient(ellipse at 50% 40%, #1b1b1a, var(--ink) 72%);
+}
+
+/* Only the part of the map that a phone gets to see. */
+.route-camera {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--unit) * 760);
+  overflow: hidden;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.route-camera .egypt-map {
+  width: calc(var(--unit) * 1069);
+  margin-left: calc(var(--unit) * -230);
+}
+
+.egypt-map {
+  position: relative;
+}
+
+/* The drawing fades out on every side, and right after the last stop, so the whole map ends in the dark. */
+.egypt-map img {
+  width: 100%;
+  height: 100%;
+  -webkit-mask: linear-gradient(transparent, #000 7%, #000 69%, transparent 84%), linear-gradient(90deg, transparent, #000 38%, #000 76%, transparent 97%);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(transparent, #000 7%, #000 69%, transparent 84%), linear-gradient(90deg, transparent, #000 38%, #000 76%, transparent 97%);
+  mask-composite: intersect;
+}
+
+/* On its own layer: the drawing below is not painted again while the line grows. */
+.egypt-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-mark {
+  stroke: #cfcfcc;
+  stroke-width: 1.1;
+}
+
+.map-ahead {
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-dasharray: 0.5 7;
+  opacity: 0.75;
+}
+
+.map-glow,
+.map-walked {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-dasharray: 1;
+}
+
+.map-glow {
+  stroke-width: 11;
+  opacity: 0.2;
+}
+
+.map-place {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: scale(var(--back, 1));
+  transition:
+    background-color 0.4s,
+    box-shadow 0.4s;
+}
+
+.map-place[data-reached] {
+  background: #fff;
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 0.18);
+}
+
+.map-place b {
+  position: absolute;
+  top: 50%;
+  left: 24px;
+  font: italic 400 1.375rem/1 var(--font-serif), serif;
+  white-space: nowrap;
+  translate: 0 -52%;
+}
+
+/* The river leaves more room on the other side. */
+.map-place:nth-of-type(3) b {
+  right: 24px;
+  left: auto;
+}
+
+.map-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 18%, rgb(255 255 255 / 0.4) 26%, transparent);
+  will-change: transform;
+}
+
+.route-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(11 11 11 / 0.5), transparent 22%, transparent 40%, rgb(11 11 11 / 0.9) 66%, var(--ink));
+}
+
+.route-anchor {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+}
+
+.route-whole {
+  position: absolute;
+  inset: max(27svh, 205px) 4% calc(110px + 100lvh - 100svh);
+}
+
+.route-heading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(40px, 8svh, 72px) var(--gutter) calc(32px + 100lvh - 100svh + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.route h2 {
+  font-size: clamp(3rem, 1.6rem + 5vw, 6.5rem);
+}
+
+.route-heading p {
+  color: var(--soft);
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.3125rem);
+}
+
+.route-steps li {
+  --open: 0;
+  position: absolute;
+  inset: auto var(--gutter) calc(44px + 100lvh - 100svh);
+  display: grid;
+  grid-template-columns: 38vw 1fr;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Each photo is a doorway that opens from its middle. */
+.route-door {
+  position: relative;
+  padding: 6px;
+  border: 1px solid rgb(255 255 255 / calc(0.4 * var(--open)));
+  border-radius: 999px 999px 4px 4px;
+}
+
+.route-door img {
+  width: 100%;
+  height: auto;
+  border-radius: 999px 999px 0 0;
+  clip-path: inset(0 calc((1 - var(--open)) * 50%));
+  scale: calc(1.08 - 0.08 * var(--open));
+}
+
+.route-steps div {
+  opacity: var(--open);
+  translate: 0 calc((1 - var(--open)) * 22px);
+}
+
+.route-place {
+  color: var(--soft);
+  font: italic 400 1.375rem/1.2 var(--font-serif), serif;
+}
+
+.route-steps p {
+  margin-top: 4px;
+  font: 400 clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem) / 1.06 var(--font-display), Georgia, serif;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.route-ending {
+  align-self: end;
+}
+
+@media (min-width: 900px), (min-width: 600px) and (max-height: 520px) {
+  .route-view {
+    --unit: max(1.55px, 0.115vw);
+  }
+
+  .route-camera {
+    width: calc(var(--unit) * 1069);
+  }
+
+  .route-camera .egypt-map {
+    margin-left: 0;
+  }
+
+  .route-shade {
+    background: linear-gradient(90deg, var(--ink) 12%, rgb(11 11 11 / 0.72) 38%, transparent 62%);
+  }
+
+  .route-anchor {
+    top: 46%;
+    left: 71%;
+  }
+
+  .route-whole {
+    inset: 5% 3% 15% 46%;
+  }
+
+  .route-heading {
+    inset: 0 auto calc(100lvh - 100svh) 0;
+    grid-template-rows: none;
+    align-content: center;
+    justify-items: start;
+    width: 50vw;
+    padding: 0 0 0 clamp(var(--gutter), 7vw, 130px);
+    text-align: left;
+  }
+
+  .route-steps li {
+    inset: 0 auto calc(100lvh - 100svh) clamp(var(--gutter), 7vw, 130px);
+    grid-template-columns: min(21vw, 40svh, 360px) 1fr;
+    gap: clamp(28px, 3vw, 52px);
+    width: 47vw;
+  }
+
+  .route-ending {
+    margin-top: 18px;
+  }
+}
+
+.bars {
+  display: grid;
+  gap: 20px;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 16px;
+}
+
+.bar-name,
+.bar-score {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.bar-score {
+  font-variant-numeric: tabular-nums;
+}
+
+.bar,
+.bar-phrase {
+  grid-column: 1 / -1;
+}
+
+.bar {
+  height: 10px;
+  margin-block: 4px 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+  transform: translateX(calc((var(--score) - 1) * 100%));
+  transition: background-color 0.3s;
+}
+
+.bars:has([data-chosen]) li:not([data-chosen]) .bar i {
+  background: var(--edge);
+}
+
+.bar-phrase {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+/* Registration: the arch on one side, the form on the other */
+
+.registration {
+  position: relative;
+  display: grid;
+  outline: none;
+  /* The photo reaches the top edge when a link lands here. */
+  scroll-margin-top: -24px;
+}
+
+.registration-photo {
+  position: relative;
+  height: 62svh;
+  overflow: hidden;
+}
+
+.registration-photo img {
+  object-position: 50% 26%;
+  filter: saturate(0.6) brightness(1.3);
+}
+
+/* It comes out of the dark, and goes back into it. */
+.registration-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--ink), transparent 20%, transparent 46%, var(--ink));
+}
+
+.registration-body {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  margin-top: -76px;
+  padding: 0 var(--gutter) 64px;
+}
+
+.registration .form,
+.registration .form-sent {
+  margin-top: 14px;
+}
+
+@keyframes cross-arch {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.18);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The arch comes closer as the page moves. */
+    .registration-photo img {
+      transform-origin: 50% 44%;
+      animation: cross-arch linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 60%;
+    }
+  }
+}
+
+@media (min-width: 900px) {
+  .registration {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .registration-photo {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  .registration-photo::after {
+    background:
+      linear-gradient(90deg, transparent 56%, rgb(11 11 11 / 0.5) 80%, var(--ink)),
+      linear-gradient(var(--ink), transparent 16%, transparent 80%, var(--ink));
+  }
+
+  .registration-body {
+    align-content: center;
+    max-width: 680px;
+    min-height: 100svh;
+    margin: 0;
+    padding: 56px clamp(40px, 5vw, 88px);
+  }
+}
+
+/* With motion or scripts off, every scene is shown finished. */
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .dawn,
+  .mist,
+  .desert,
+  .route {
+    height: auto;
+  }
+
+  .dawn-view,
+  .mist-view,
+  .desert-view {
+    position: relative;
+    height: 100svh;
+    min-height: 620px;
+  }
+
+  .mist .cloud,
+  .desert .cloud,
+  .route-shade,
+  .map-head {
+    display: none;
+  }
+
+  .route-view {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    height: auto;
+    padding-block: 64px;
+  }
+
+  .route-camera,
+  .route-heading,
+  .route-steps li {
+    position: relative;
+    inset: auto;
+  }
+
+  .route-view {
+    --unit: 0.5px;
+  }
+
+  .route-camera {
+    justify-self: center;
+    order: 1;
+  }
+
+  .route-steps {
+    display: grid;
+    order: 2;
+    gap: 32px;
+    padding: 0 var(--gutter);
+  }
+
+  .route-steps li {
+    --open: 1;
+    justify-self: center;
+  }
+
+}
+
+/* The starting map: one question at a time, one more stretch of the route with each answer */
+
+.quiz {
+  display: grid;
+  align-content: center;
+  gap: 24px;
+  min-height: calc(100svh - 76px);
+  padding: 0 var(--gutter) 24px;
+}
+
+/* A window on the map, which moves with each answer. */
+.quiz-map {
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  height: clamp(96px, 23svh, 300px);
+  overflow: hidden;
+  -webkit-mask: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+  mask: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+}
+
+.quiz-map .egypt-map {
+  --back: 0.86;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 660px;
+  translate: var(--look-x) var(--look-y);
+  transition: translate 0.9s var(--ease);
+}
+
+.quiz-map .map-head {
+  display: none;
+}
+
+.quiz-map .map-glow,
+.quiz-map .map-walked {
+  transition: stroke-dashoffset 0.9s var(--ease);
+}
+
+.quiz-body {
+  display: grid;
+  gap: 14px;
+}
+
+.quiz-step {
+  color: var(--silver);
+  font-weight: 600;
+}
+
+.quiz h1 {
+  min-height: 3em;
+  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3.5rem);
+  line-height: 1.04;
+}
+
+.quiz-instruction {
+  color: var(--soft);
+  line-height: 1.4;
+}
+
+.quiz-answers {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.quiz-answers button,
+.result-areas button {
+  min-height: 50px;
+  padding: 0 20px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 0.15s,
+    transform 0.15s var(--ease);
+}
+
+.quiz-answers button:active,
+.result-areas button:active {
+  transform: scale(0.97);
+}
+
+.quiz-answers [aria-pressed="true"],
+.result-areas [aria-pressed="true"] {
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
+}
+
+.quiz-nav {
+  display: flex;
+  justify-content: space-between;
+}
+
+.quiz-nav :disabled {
+  visibility: hidden;
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes fill-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quiz h1,
+  .result-plan {
+    animation: step-in 0.4s var(--ease);
+  }
+
+  .result .bar i {
+    animation: fill-in 0.9s calc(var(--i) * 110ms) var(--ease) backwards;
+  }
+}
+
+@media (hover: hover) {
+  .quiz-answers button:hover {
+    border-color: var(--silver);
+    background: var(--silver);
+    color: var(--ink);
+  }
+
+  .result-areas button:not([aria-pressed="true"]):hover {
+    background: var(--panel);
+  }
+}
+
+.result {
+  --soft: #565653;
+  --line: #d0d0cc;
+  --accent: var(--ink);
+  --fill: var(--ink);
+  --on-fill: var(--paper);
+  --button: linear-gradient(#4a4a47, #1c1c1b 55%, #0b0b0b);
+  --point: #fff;
+  display: grid;
+  gap: 64px;
+  min-height: calc(100svh - 76px);
+  padding: 48px var(--gutter) 72px;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+}
+
+.result h1,
+.result h2 {
+  margin-bottom: 28px;
+  font-size: clamp(2.5rem, 1.5rem + 3.2vw, 4.5rem);
+}
+
+.result h2 {
+  margin-bottom: 16px;
+}
+
+.result h3 {
+  color: var(--soft);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.result-habit {
+  margin-top: 28px;
+  font-size: 1.1875rem;
+}
+
+.result-note {
+  margin-top: 12px;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.result-areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.result-plan {
+  display: grid;
+  gap: 6px;
+  margin-top: 32px;
+  font-size: 1.1875rem;
+}
+
+.result-plan p {
+  margin-bottom: 20px;
+}
+
+.result-first {
+  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+
+.result-commitment {
+  display: grid;
+  gap: 6px 10px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--panel);
+  font-weight: 600;
+}
+
+.result-commitment textarea,
+.result-commitment select {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  resize: none;
+  field-sizing: content;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: 28px;
+}
+
+.result-class {
+  margin-top: 24px;
+  color: var(--soft);
+}
+
+@media (min-width: 900px) {
+  .quiz {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(48px, 7vw, 120px);
+    padding-bottom: 76px;
+  }
+
+  .quiz-map {
+    order: 1;
+    width: 100%;
+    height: min(84svh, 50vw);
+    -webkit-mask: linear-gradient(transparent, #000 5%, #000 78%, transparent);
+    mask: linear-gradient(transparent, #000 5%, #000 78%, transparent);
+  }
+
+  /* Here the whole route fits. */
+  .quiz-map .egypt-map {
+    --back: 1;
+    top: 0;
+    width: auto;
+    height: 134%;
+    translate: -57% 0;
+  }
+
+  .quiz-answers {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .quiz-answers button {
+    padding: 0 16px;
+  }
+
+  .quiz-nav {
+    justify-content: start;
+    gap: 32px;
+  }
+
+  .result {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(48px, 8vw, 140px);
+    padding-top: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  .result {
+    background: #fff;
+    color: #111;
+  }
+
+  .result {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    font-size: 11pt;
+  }
+
+  .result h1,
+  .result h2 {
+    margin-bottom: 5mm;
+    font-size: 22pt;
+  }
+
+  .result p,
+  .result-plan,
+  .bar-name,
+  .bar-score {
+    font-size: 11pt;
+  }
+
+  .result .result-first {
+    font-size: 15pt;
+  }
+
+  .bars {
+    gap: 2mm;
+  }
+
+  .brand {
+    min-height: 0;
+    padding: 0 0 6mm;
+  }
+
+  .brand .logo {
+    filter: invert(1);
+  }
+
+  .result-habit,
+  .result-class {
+    margin-top: 4mm;
+  }
+
+  .result-step {
+    margin-top: 6mm;
+  }
+
+  .result-plan {
+    margin-top: 0;
+  }
+
+  .result-plan p {
+    margin-bottom: 3mm;
+  }
+
+  .result-commitment {
+    padding: 4mm;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .result-commitment textarea,
+  .result-commitment select {
+    min-height: 0;
+    padding: 1mm 0;
+    appearance: none;
+  }
+
+  .bar,
+  .bar i {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .result-actions,
+  .result-areas,
+  .result-step > h2 + p {
+    display: none;
+  }
+}
