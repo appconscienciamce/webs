@@ -4,7 +4,9 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const KEY = "mce:music";
-const VOLUME = 1;
+const VOLUME = 0.5;
+/** The same track as the bootcamp, from the second 30: before that it can hardly be heard. */
+const TRACK = "/media/audio/interstellar.m4a#t=30";
 /** Pages to be read, without music. */
 const SILENT = ["/privacidad", "/terminos-y-condiciones", "/app"];
 const GESTURES = ["pointerup", "touchend", "keydown", "click"] as const;
@@ -92,7 +94,7 @@ export function Music() {
 
   return (
     <>
-      <audio ref={audioRef} src="/mce/musica.m4a" loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <audio ref={audioRef} src={TRACK} loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
       <button ref={buttonRef} type="button" className="music" data-playing={playing || undefined} onClick={toggle} aria-label={playing ? "Silenciar la música" : "Activar la música"}>
         <span aria-hidden="true">
           <i />

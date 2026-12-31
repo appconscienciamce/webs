@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { eventThanks, formNotes, groupNotes, published } from "@/content/mce";
+import { eventThanks, formNotes, groupNotes, published, showsPreviewNote } from "@/content/mce";
 import { Arrived } from "@/mce/arrived";
 import { GroupButton } from "@/mce/group-button";
 import { MapLink } from "@/mce/map-link";
@@ -15,7 +15,7 @@ export default function ClassThanksPage() {
         <GroupButton href={eventThanks.group} label={groupNotes.action} pending={published.masterclass ? null : groupNotes.pending} />
       </div>
       <p className="form-note">{eventThanks.saved}</p>
-      {!published.masterclass && <p className="form-note">{formNotes.previewSent}</p>}
+      {showsPreviewNote(published.masterclass) && <p className="form-note">{formNotes.previewSent}</p>}
     </Arrived>
   );
 }
