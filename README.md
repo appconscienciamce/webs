@@ -56,8 +56,10 @@ They live next to the bootcamp with their own root layout and styles: `src/app/(
 | Domain | Home |
 |---|---|
 | `bootcamp.conscienciamce.com` | the bootcamp |
-| `club.conscienciamce.com` | `/mce` (links to `/mce/club` and `/mce/viaje`) |
+| `conscienciamce.com`, `www.` and `club.` | `/mce` (links to `/mce/club` and `/mce/viaje`) |
 | `masterclass.conscienciamce.com` | `/2027` (leads to `/2027/mapa`) |
+
+`/privacidad`, `/terminos-y-condiciones` and `/app` come from the previous site of `conscienciamce.com` (`src/content/legal.ts`). Keep their addresses: other services link to them.
 
 Only the home changes with the domain: the rewrites are in `next.config.mjs`.
 

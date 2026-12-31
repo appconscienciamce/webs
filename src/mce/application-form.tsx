@@ -144,6 +144,12 @@ export function ApplicationForm({ copy }: { copy: FormCopy }) {
       <button type="submit" className="button" disabled={waiting}>
         <CtaContent label={waiting ? copy.sending : copy.submit} />
       </button>
+      <p className="form-privacy">
+        {formNotes.privacy[0]}{" "}
+        <a href="/privacidad" target="_blank">
+          {formNotes.privacy[1]}
+        </a>
+      </p>
       {state.message && !done && (
         <p className="form-error" ref={messageRef} tabIndex={-1} role="alert">
           {state.message}

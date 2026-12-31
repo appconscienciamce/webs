@@ -234,6 +234,7 @@ export const event = {
 
 export const formNotes = {
   previewSent: "Vista previa: no se envió nada.",
+  privacy: ["Al enviar, aceptás la", "política de privacidad"],
   invalid: "Revisá los campos marcados.",
   failed: "No pudimos recibir tus datos. Probá de nuevo en unos minutos.",
 };
