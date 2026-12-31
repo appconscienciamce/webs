@@ -63,8 +63,9 @@ They live next to the bootcamp with their own root layout and styles: `src/app/(
 
 Only the home changes with the domain: the rewrites are in `next.config.mjs`.
 
-- `published` in `src/content/mce.ts`: while `false`, the pages are `noindex`, nothing is tracked and the forms validate but send nothing.
-- `MCE_INTAKE_URL` (and `MCE_INTAKE_TOKEN`, if the endpoint asks for one): where the forms are delivered. Set it before turning `published` on.
+- `published` in `src/content/mce.ts` opens each part on its own: `club` (`/mce`, the Club and the trip) and `masterclass` (`/2027`). While `false`, those pages are `noindex` and their forms validate but send nothing. Nothing is tracked until one of them is open.
+- `MCE_INTAKE_URL` and `MCE_INTAKE_TOKEN`: where the forms are delivered. The applications become leads in the Panel; the endpoint is documented in the repo of the backend. Set both before opening anything.
+- That endpoint does not take the registrations to the class (`clase_2027`) yet: do not open `masterclass` before it does.
 
 ## Design notes
 

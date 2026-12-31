@@ -16,7 +16,7 @@ export default function ClubPage() {
             <Title parts={club.title} />
           </h1>
           <p className="lead">{club.text}</p>
-          <ClubVideo src={club.video} title={club.videoTitle} poster={club.poster} pending={published ? null : club.videoPending} />
+          <ClubVideo src={club.video} title={club.videoTitle} poster={club.poster} pending={published.club ? null : club.videoPending} />
         </div>
 
         <section className="apply-form">

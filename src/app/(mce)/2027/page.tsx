@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { event, home } from "@/content/mce";
+import { event, home, published, robotsFor } from "@/content/mce";
 import { ApplicationForm } from "@/mce/application-form";
 import { Dawn } from "@/mce/dawn";
 import { Desert } from "@/mce/desert";
@@ -9,7 +9,7 @@ import { Title } from "@/mce/parts";
 import { PortalLink } from "@/mce/portal";
 import { Route } from "@/mce/route";
 
-export const metadata: Metadata = event.seo;
+export const metadata: Metadata = { ...event.seo, robots: robotsFor(published.masterclass) };
 
 export default function EventPage() {
   const { areas, egypt, map, registration } = event;

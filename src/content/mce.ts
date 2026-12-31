@@ -37,10 +37,22 @@ export type Door = { name: TitleParts; status: string; action: string; href: str
 export type Photo = { src: string; alt: string; big?: boolean };
 
 /**
- * While false, the pages stay out of search engines and never send a form: the confirmation says so.
- * Before turning it on, set MCE_INTAKE_URL: without it every form answers with an error.
+ * What is open to the public: `club` is /mce with the Club and the trip, `masterclass` is /2027.
+ * While false, those pages stay out of search engines and never send a form: the confirmation says so.
+ * Before opening one, set MCE_INTAKE_URL and check that it takes that form: otherwise people get an error.
  */
-export const published = false;
+export const published = { club: false, masterclass: false };
+
+export const isOpen: Record<ApplicationKind, boolean> = {
+  club_mce: published.club,
+  viaje_mistico: published.club,
+  clase_2027: published.masterclass,
+};
+
+export const robotsFor = (open: boolean) => ({ index: open, follow: open });
+
+/** Longest answer, with room for the rest of the note it becomes in the Panel. */
+export const MAX_ANSWER = 1500;
 
 const contactFields: Field[] = [
   { name: "name", label: "Nombre completo", type: "text", autoComplete: "name" },

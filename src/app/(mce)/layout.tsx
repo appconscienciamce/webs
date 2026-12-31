@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Averia_Serif_Libre, Instrument_Sans, Instrument_Serif } from "next/font/google";
 import { SierraTracking } from "@/components/sierra-tracking";
-import { home, published } from "@/content/mce";
+import { home, published, robotsFor } from "@/content/mce";
 import { KeepAttribution } from "@/mce/keep-attribution";
 import { PortalProvider } from "@/mce/portal";
 import "./mce.css";
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     icon: "/club/wp-content/uploads/2026/04/cropped-mce-32x32.webp",
     apple: "/club/wp-content/uploads/2026/04/cropped-mce-180x180.webp",
   },
-  ...(!published && { robots: { index: false, follow: false } }),
+  robots: robotsFor(published.club),
 };
 
 export const viewport: Viewport = { themeColor: "#0b0b0b", viewportFit: "cover" };
@@ -39,7 +39,7 @@ export default function MceLayout({ children }: { children: React.ReactNode }) {
       <body>
         <PortalProvider>{children}</PortalProvider>
         <KeepAttribution />
-        {published && <SierraTracking />}
+        {(published.club || published.masterclass) && <SierraTracking />}
       </body>
     </html>
   );
