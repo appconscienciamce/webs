@@ -20,12 +20,8 @@ export type FormCopy = {
   fields: Field[];
   submit: string;
   sending: string;
-  sentTitle: string;
-  sent?: string;
-  /** Page that opens once the form was received. Without it, the confirmation takes the place of the form. */
-  thanks?: string;
-  /** Offered once the form was received. `later` copies the link, and `copied` confirms it. */
-  next?: { href: string; label: string; later: string; copied: string };
+  /** Page that opens once the form was received, through the portal. `photo` is what is seen on the way. */
+  thanks: { href: string; photo: string };
 };
 
 /** The second part is set in the italic serif. */
@@ -141,8 +137,18 @@ export const club = {
     fields: [...contactFields, { name: "reason", label: "¿Qué querés trabajar en el Club?", type: "textarea" }],
     submit: "Enviar mi aplicación",
     sending: "Enviando",
-    sentTitle: "Recibimos tu aplicación al Club MCE",
+    thanks: { href: "/mce/club/gracias", photo: "/mce/ronda-desierto-ancha.webp" },
   } satisfies FormCopy,
+};
+
+export const clubThanks = {
+  seo: { title: "Recibimos tu aplicación al Club · Consciencia MCE" },
+  title: ["Diste el", "primer paso"] as TitleParts,
+  text: "Recibimos tu aplicación al Club MCE.",
+  photo: { src: "/mce/ronda-desierto-ancha.webp", upright: "/mce/ronda-desierto.webp" },
+  /** Invite link of a WhatsApp group. While null, there is no button. */
+  group: null as string | null,
+  back: "Volver al inicio",
 };
 
 export const trip = {
@@ -159,21 +165,19 @@ export const trip = {
     fields: [...contactFields, { name: "reason", label: "¿Qué te mueve a hacer este viaje?", type: "textarea" }],
     submit: "Enviar mi aplicación",
     sending: "Enviando",
-    sentTitle: "Recibimos tu aplicación al próximo viaje",
-    thanks: "/mce/viaje/gracias",
+    thanks: { href: "/mce/viaje/gracias", photo: "/mce/amanecer.webp" },
   } satisfies FormCopy,
 };
 
 export const tripThanks = {
   seo: { title: "Recibimos tu aplicación · Consciencia MCE" },
   title: ["Recibimos tu", "aplicación"] as TitleParts,
-  /** Invite link of the WhatsApp community. While null, the page shows no button for it. */
-  community: null as string | null,
-  communityAction: "Entrar a la comunidad",
+  /** Invite link of a WhatsApp group. While null, there is no button. */
+  group: null as string | null,
   back: "Volver al inicio",
 };
 
-/** For example "Sábado 9 de enero, 11 h de Argentina". While null, only the confirmation speaks of it. */
+/** For example "Sábado 9 de enero, 11 h de Argentina". While null, no page speaks of it. */
 const classDate: string | null = null;
 
 export const event = {
@@ -221,16 +225,22 @@ export const event = {
     fields: contactFields,
     submit: "Registrarme gratis",
     sending: "Registrando",
-    sentTitle: "Tu lugar está reservado",
-    sent: classDate ?? "El día y la hora te llegan por WhatsApp.",
-    next: {
-      href: "/2027/mapa",
-      label: "Crear mi mapa",
-      later: "Hacerlo más tarde",
-      copied: "Copiamos el link de tu mapa. Abrilo cuando quieras.",
-    },
+    thanks: { href: "/2027/gracias", photo: "/mce/noche.webp" },
   } satisfies FormCopy,
 };
+
+export const eventThanks = {
+  seo: { title: "Tu lugar está reservado · Creá tu 2027" },
+  title: ["Tu lugar está", "reservado"] as TitleParts,
+  text: classDate ?? "Mirá desde dónde arrancás tu 2027: ocho preguntas y un primer paso para esta semana.",
+  photo: { src: "/mce/noche.webp", front: "/mce/cumbre.webp" },
+  /** Invite link of the WhatsApp group of the class. It is offered here and with the result of the map. */
+  group: null as string | null,
+  map: "Crear mi mapa",
+  saved: "Guardamos tus respuestas junto con tu registro.",
+};
+
+export const groupNotes = { action: "Entrar al grupo de WhatsApp", pending: "Falta el link del grupo" };
 
 export const formNotes = {
   previewSent: "Vista previa: no se envió nada.",

@@ -1,154 +1,262 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { event } from "@/content/mce";
-import { EgyptMap } from "./egypt-map";
-import { Bars, Title } from "./parts";
-import { AREAS, INSTRUCTION, OPTIONS, QUESTIONS, buildMap, type Answer, type AreaId, type StartingMap } from "./starting-map";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { saveMap } from "@/app/(mce)/actions";
+import { event, eventThanks, groupNotes, published } from "@/content/mce";
+import { NamedTitle } from "./arrived";
+import { GroupButton } from "./group-button";
+import { Moon } from "./moon";
+import { Bars } from "./parts";
+import { recallSignup } from "./signup";
+import { STILL } from "./stage";
+import { AREAS, INSTRUCTION, OPTIONS, QUESTIONS, buildMap, toSave, type Answer, type AreaId, type AreaScore, type StartingMap } from "./starting-map";
 
 const DAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
+/** The chosen moon stays lit this long before the next question. */
+const CHOSEN_MS = 620;
+const KEY = "mce:map";
+
+type Answers = (Answer | undefined)[];
 
 function suggestion({ lowest, allTied }: StartingMap) {
   const names = lowest.map((area) => area.name);
-  if (names.length === 0) return "Elegí el área por la que querés empezar.";
-  if (allTied) return "Tus áreas quedaron con el mismo puntaje. ¿A cuál le querés dar prioridad?";
-  if (names.length === 1) return `${names[0]} es hoy el puntaje más bajo de tu mapa. Podés empezar por ahí o elegir otra.`;
-  return `${names.slice(0, -1).join(", ")} y ${names.at(-1)} comparten el puntaje más bajo. ¿Por cuál querés empezar?`;
+  if (names.length === 0) return "Tocá la luna del área por la que querés empezar.";
+  if (allTied) return "Tus cuatro lunas brillan igual. Tocá la que quieras hacer crecer primero.";
+  if (names.length === 1) return `${names[0]} es la luna con más lugar para crecer. Podés empezar por ahí o tocar otra.`;
+  return `${names.slice(0, -1).join(", ")} y ${names.at(-1)} son las lunas con más lugar para crecer. Tocá por cuál empezás.`;
 }
 
 export function MapView() {
-  const [answers, setAnswers] = useState<(Answer | undefined)[]>(() => QUESTIONS.map(() => undefined));
+  const router = useRouter();
+  const [answers, setAnswers] = useState<Answers>(() => QUESTIONS.map(() => undefined));
   const [step, setStep] = useState(0);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const [signupId, setSignupId] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+
+  useEffect(() => {
+    const id = recallSignup()?.id ?? null;
+    // The map belongs to a registration: without one, the first step is to register.
+    if (!id && published.masterclass) return router.replace("/2027#registro");
+    setSignupId(id);
+    try {
+      // Phones drop the page while the person is in WhatsApp: coming back finds it as it was.
+      const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
+      if (saved?.id === id && saved.answers?.length === QUESTIONS.length) {
+        setAnswers(saved.answers.map((value: Answer | "open") => (value === "open" ? undefined : value)));
+        setStep(saved.step);
+      }
+    } catch {}
+  }, [router]);
 
   // The question changes in place: move the focus so it gets read. Not on the first render.
   useEffect(() => {
     if (!moved.current) return;
     headingRef.current?.focus({ preventScroll: true });
-    scrollTo(0, 0);
+    scrollTo({ top: 0, behavior: "instant" });
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({ id: signupId, step, answers: answers.map((value) => (value === undefined ? "open" : value)) }));
+    } catch {}
+    // Only when the step changes: the answers change just before it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
   const go = (to: number) => {
     moved.current = true;
+    setChosen(null);
     setStep(to);
   };
   const answer = (value: Answer) => {
+    if (chosen !== null) return;
     setAnswers(answers.map((old, i) => (i === step ? value : old)));
-    go(step + 1);
+    if (value === null || matchMedia(STILL).matches) return go(step + 1);
+    setChosen(value);
+    setTimeout(() => go(step + 1), CHOSEN_MS);
   };
 
-  if (step === QUESTIONS.length) {
-    return (
-      <MapResult
-        map={buildMap(answers.map((value) => value ?? null))}
-        headingRef={headingRef}
-        onBack={() => go(step - 1)}
-      />
-    );
-  }
+  const finished = step === QUESTIONS.length;
+  const map = useMemo(() => (finished ? buildMap(answers.map((value) => value ?? null)) : null), [finished, answers]);
 
   return (
-    <div className="quiz">
-      {/* Two questions for each stretch of the route. */}
-      <div className="quiz-map">
-        <EgyptMap legs={step / 2} />
+    <>
+      <div className="night" aria-hidden="true">
+        <Image src="/mce/noche.webp" alt="" fill sizes="max(100vw, 67vh)" priority />
       </div>
-      <div className="quiz-body">
-        <p className="quiz-step">
-          {step + 1} de {QUESTIONS.length}
-        </p>
-        <h1 key={step} ref={headingRef} tabIndex={-1}>
-          {QUESTIONS[step].text}
-        </h1>
-        <p className="quiz-instruction" id="instruction">
-          {INSTRUCTION}
-        </p>
-        <div className="quiz-answers" role="group" aria-labelledby="instruction">
-          {OPTIONS.map(({ label, value }) => (
-            <button key={value} type="button" aria-pressed={answers[step] === value} onClick={() => answer(value)}>
-              {label}
+      {map ? (
+        <MapResult map={map} answers={answers} signupId={signupId} headingRef={headingRef} onBack={() => go(step - 1)} />
+      ) : (
+        <div className="quiz" data-chosen={chosen ?? undefined}>
+          <ol className="quiz-areas" aria-hidden="true">
+            {AREAS.map((area, i) => {
+              const given = [answers[i * 2], answers[i * 2 + 1]].filter((value) => typeof value === "number");
+              return (
+                <li key={area.id} data-now={i === Math.floor(step / 2) || undefined}>
+                  <Moon lit={given.reduce((sum, value) => sum + value, 0) / 100 / (given.length || 1)} />
+                  <span>{area.name}</span>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="quiz-body" key={step}>
+            <p className="quiz-step">
+              {step + 1} de {QUESTIONS.length}
+            </p>
+            <h1 ref={headingRef} tabIndex={-1}>
+              {QUESTIONS[step].text}
+            </h1>
+            <p className="quiz-instruction" id="instruction">
+              {INSTRUCTION}
+            </p>
+            <div className="quiz-answers" role="group" aria-labelledby="instruction">
+              {OPTIONS.map(({ label, value }) => (
+                <button key={value} type="button" aria-pressed={(chosen ?? answers[step]) === value} onClick={() => answer(value)}>
+                  <Moon lit={value / 100} />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="quiz-nav">
+            <button type="button" className="link" disabled={step === 0} onClick={() => go(step - 1)}>
+              Volver
             </button>
-          ))}
+            <button type="button" className="link" onClick={() => answer(null)}>
+              Saltar pregunta
+            </button>
+          </div>
         </div>
-        <div className="quiz-nav">
-          <button type="button" className="link" disabled={step === 0} onClick={() => go(step - 1)}>
-            Volver a la anterior
-          </button>
-          <button type="button" className="link" onClick={() => answer(null)}>
-            Saltar pregunta
-          </button>
-        </div>
-      </div>
-    </div>
+      )}
+    </>
+  );
+}
+
+/** The moon of an area, growing from new to its score. */
+function AreaMoon({ result, order, chosen, onChoose }: { result: AreaScore; order: number; chosen: boolean; onChoose: () => void }) {
+  const { area, score, phrase } = result;
+  const [shown, setShown] = useState(0);
+
+  useEffect(() => {
+    const target = score ?? 0;
+    if (matchMedia(STILL).matches) return setShown(target);
+    let frame = 0;
+    const start = performance.now() + 500 + order * 260;
+    const grow = (now: number) => {
+      const go = Math.min(1, Math.max(0, (now - start) / 1700));
+      setShown(target * (1 - (1 - go) ** 3));
+      if (go < 1) frame = requestAnimationFrame(grow);
+    };
+    frame = requestAnimationFrame(grow);
+    return () => cancelAnimationFrame(frame);
+  }, [score, order]);
+
+  return (
+    <button type="button" className="area-moon" aria-pressed={chosen} onClick={onChoose} style={{ "--i": order } as React.CSSProperties}>
+      <Moon lit={shown / 100} />
+      <strong>{area.name}</strong>
+      <span className="area-score">
+        {/* The final figure for screen readers, the growing one to look at. */}
+        <span className="unseen">{score === null ? "Sin completar" : `${score} de 100`}</span>
+        <b aria-hidden="true">{score === null ? "–" : Math.round(shown)}</b>
+      </span>
+      <small>{phrase}</small>
+    </button>
   );
 }
 
 function MapResult({
   map,
+  answers,
+  signupId,
   headingRef,
   onBack,
 }: {
   map: StartingMap;
+  answers: Answers;
+  signupId: string | null;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
 }) {
   const [chosen, setChosen] = useState<AreaId | null>(map.lowest.length === 1 ? map.lowest[0].id : null);
   const area = AREAS.find(({ id }) => id === chosen);
+  const [commitment, setCommitment] = useState(area?.commitment ?? "");
+  const [day, setDay] = useState<string | null>(null);
+
+  // Saved on arrival, and again a moment after each change.
+  const first = useRef(true);
+  useEffect(() => {
+    if (!signupId) return;
+    const later = setTimeout(
+      () => {
+        first.current = false;
+        saveMap(signupId, toSave(map, answers, { area: chosen, commitment, day })).catch(() => {});
+      },
+      first.current ? 0 : 1200,
+    );
+    return () => clearTimeout(later);
+  }, [signupId, map, answers, chosen, commitment, day]);
+
+  const choose = (id: AreaId) => {
+    setChosen(id);
+    setCommitment(AREAS.find((one) => one.id === id)!.commitment);
+  };
 
   return (
     <div className="result">
-      <section className="result-map">
+      <section className="result-sky">
         <h1 ref={headingRef} tabIndex={-1}>
-          <Title parts={event.map.title} />
+          <NamedTitle parts={event.map.title} />
         </h1>
+        <div className="area-moons" role="group" aria-label="Tus cuatro áreas. Tocá una para empezar por ahí.">
+          {map.areas.map((result, i) => (
+            <AreaMoon key={result.area.id} result={result} order={i} chosen={chosen === result.area.id} onChoose={() => choose(result.area.id)} />
+          ))}
+        </div>
         <Bars areas={map.areas} chosen={chosen} />
         {map.habit && (
           <p className="result-habit">
             Algo que ya hacés seguido: <strong>{map.habit}</strong>.
           </p>
         )}
-        <p className="result-note">Este mapa refleja tus propias respuestas sobre las últimas dos semanas.</p>
       </section>
 
-      <section className="result-step">
+      <section className="result-sheet">
         <h2>
           Por dónde <em>empezar</em>
         </h2>
-        <p>{suggestion(map)}</p>
-        <div className="result-areas" role="group" aria-label="Área para empezar">
-          {AREAS.map(({ id, name }) => (
-            <button key={id} type="button" aria-pressed={chosen === id} onClick={() => setChosen(id)}>
-              {name}
-            </button>
-          ))}
-        </div>
+        <p className="result-why">{suggestion(map)}</p>
 
         {area && (
           <div className="result-plan" key={area.id}>
-            <h3>Tu primer paso</h3>
-            <p className="result-first">{area.firstStep}</p>
-            <p className="result-commitment">
+            <div>
+              <h3>Tu primer paso en {area.name}</h3>
+              <p className="result-first">{area.firstStep}</p>
+              <h3>En siete días, preguntate</h3>
+              <p>{area.review}</p>
+            </div>
+            <div className="result-commitment">
               <label htmlFor="commitment">Esta semana voy a</label>
-              <textarea id="commitment" rows={2} maxLength={160} defaultValue={area.commitment} />
-              <label htmlFor="day">el día</label>
-              <select id="day" defaultValue="">
-                <option value="" disabled>
-                  elegí un día
-                </option>
-                {DAYS.map((day) => (
-                  <option key={day}>{day}</option>
+              <textarea id="commitment" rows={2} maxLength={160} value={commitment} onChange={(e) => setCommitment(e.target.value)} />
+              <p id="day">el día</p>
+              <div className="result-days" role="group" aria-labelledby="day">
+                {DAYS.map((name) => (
+                  <button key={name} type="button" aria-pressed={day === name} aria-label={name} onClick={() => setDay(day === name ? null : name)}>
+                    <span className="day-short">{name.slice(0, 3)}</span>
+                    <span className="day-full">{name}</span>
+                  </button>
                 ))}
-              </select>
-            </p>
-            <h3>En siete días, preguntate</h3>
-            <p>{area.review}</p>
+              </div>
+            </div>
           </div>
         )}
 
         <div className="result-actions">
-          <button type="button" className="button" onClick={() => window.print()}>
-            <span className="btn-label">Guardar en PDF</span>
+          <GroupButton href={eventThanks.group} label={groupNotes.action} pending={published.masterclass ? null : groupNotes.pending} />
+          <button type="button" className="link" onClick={() => print()}>
+            Guardar en PDF
           </button>
           <button type="button" className="link" onClick={onBack}>
             Cambiar mis respuestas

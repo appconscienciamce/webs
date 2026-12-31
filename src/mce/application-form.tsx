@@ -1,13 +1,13 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { submitApplication, type FormState } from "@/app/(mce)/actions";
 import { CtaContent } from "@/components/cta-content";
 import { leerAtribucion } from "@/components/sierra-tracking";
 import { PhoneField } from "@/components/thanks/phone-field-lazy";
 import { formNotes, MAX_ANSWER, phoneCopy, type FormCopy } from "@/content/mce";
+import { usePortal } from "./portal";
+import { rememberSignup } from "./signup";
 
 const INITIAL: FormState = { status: "idle" };
 
@@ -20,62 +20,36 @@ async function submit(previous: FormState, data: FormData): Promise<FormState> {
   }
 }
 
-function NextStep({ next }: { next: NonNullable<FormCopy["next"]> }) {
-  const [saved, setSaved] = useState<string | null>(null);
-  return (
-    <>
-      <Link href={next.href} className="button">
-        <CtaContent label={next.label} />
-      </Link>
-      {saved === null ? (
-        <button
-          type="button"
-          className="link"
-          onClick={async () => {
-            const url = new URL(next.href, location.href).href;
-            // Some in-app browsers refuse the clipboard or lack it: then the link is shown to be copied by hand.
-            const copied = (await navigator.clipboard?.writeText(url).then(() => true, () => false)) ?? false;
-            setSaved(copied ? next.copied : url);
-          }}
-        >
-          {next.later}
-        </button>
-      ) : (
-        <p className="form-saved" role="status">
-          {saved}
-        </p>
-      )}
-    </>
-  );
-}
-
 export function ApplicationForm({ copy }: { copy: FormCopy }) {
   const [state, action, pending] = useActionState(submit, INITIAL);
   const formRef = useRef<HTMLFormElement>(null);
   const messageRef = useRef<HTMLParagraphElement>(null);
-  const sentRef = useRef<HTMLDivElement>(null);
-  // Same id on every retry, so an answer stored behind a failed response can be told apart.
   /** Sending the same answers again keeps the id, so a retry is not counted twice; a correction is a new one. */
   const sent = useRef({ answers: "", id: "" });
   // `pending` only changes on the next render: a fast double tap gets there first.
   const busy = useRef(false);
   const done = state.status === "sent" || state.status === "preview";
-  const router = useRouter();
-  const { thanks } = copy;
-  const waiting = pending || (done && !!thanks);
+  const { show, cross } = usePortal();
+  const { href, photo } = copy.thanks;
+  const waiting = pending || done;
 
   useEffect(() => {
     if (!pending) busy.current = false;
   }, [pending]);
 
   useEffect(() => {
-    if (thanks) router.prefetch(thanks);
-  }, [router, thanks]);
+    // A little later, so it does not compete with the page.
+    const later = setTimeout(() => show(photo), 4000);
+    return () => clearTimeout(later);
+  }, [show, photo]);
 
   useEffect(() => {
+    if (!done) return;
+    const { id } = sent.current;
+    rememberSignup(id, String(new FormData(formRef.current!).get("name") ?? ""));
     // Replaced, so going back does not offer to send it again.
-    if (done && thanks) router.replace(thanks);
-  }, [router, done, thanks]);
+    cross(`${href}?r=${id}`, photo, { replace: true });
+  }, [done, cross, href, photo]);
 
   useEffect(() => {
     if (state.status === "invalid") {
@@ -85,19 +59,7 @@ export function ApplicationForm({ copy }: { copy: FormCopy }) {
       formRef.current?.querySelector<HTMLElement>(field)?.focus();
     }
     if (state.status === "failed") messageRef.current?.focus();
-    if (done) sentRef.current?.focus();
-  }, [state, done]);
-
-  if (done && !thanks) {
-    return (
-      <div className="form-sent" ref={sentRef} tabIndex={-1} role="status">
-        <h2>{copy.sentTitle}</h2>
-        {copy.sent && <p>{copy.sent}</p>}
-        {copy.next && <NextStep next={copy.next} />}
-        {state.message && <p className="form-note">{state.message}</p>}
-      </div>
-    );
-  }
+  }, [state]);
 
   return (
     <form

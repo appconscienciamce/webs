@@ -1,4 +1,4 @@
-/** The starting map of the 2027 class: questions, scoring and first steps. Answers never leave the browser. */
+/** The starting map of the 2027 class: questions, scoring and first steps. */
 
 export type AreaId = "relaciones" | "proposito" | "riqueza" | "fisico";
 
@@ -149,5 +149,28 @@ export function buildMap(answers: Answer[]): StartingMap {
     habit: best >= OFTEN ? QUESTIONS[answers.indexOf(best)].habit : null,
     lowest,
     allTied: lowest.length > 0 && lowest.length === complete.length,
+  };
+}
+
+/** What is stored with the registration. Each answer goes with its question, so changing the questions never rewrites the past. */
+export type SavedMap = {
+  answers: { area: AreaId; question: string; value: Answer }[];
+  scores: Record<AreaId, number | null>;
+  lowest: AreaId[];
+  area: AreaId | null;
+  commitment: string;
+  day: string | null;
+};
+
+export function toSave(
+  map: StartingMap,
+  answers: (Answer | undefined)[],
+  plan: Pick<SavedMap, "area" | "commitment" | "day">,
+): SavedMap {
+  return {
+    answers: QUESTIONS.map((question, i) => ({ area: AREAS[Math.floor(i / 2)].id, question: question.text, value: answers[i] ?? null })),
+    scores: Object.fromEntries(map.areas.map(({ area, score }) => [area.id, score])) as SavedMap["scores"],
+    lowest: map.lowest.map((area) => area.id),
+    ...plan,
   };
 }

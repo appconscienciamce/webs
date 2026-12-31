@@ -15,9 +15,11 @@ const FADE_MS = 650;
 /** Without the new page by then, the browser takes over. */
 const GIVE_UP_MS = 9000;
 
-type Portal = { show: (photo: string) => void; cross: (href: string, photo: string) => void };
+type Portal = { show: (photo: string) => void; cross: (href: string, photo: string, options?: { replace?: boolean }) => void };
 
 const PortalContext = createContext<Portal | null>(null);
+
+export const usePortal = () => useContext(PortalContext)!;
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
@@ -49,9 +51,12 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
   }, [close]);
 
   const cross = useCallback(
-    async (href: string, photo: string) => {
+    async (href: string, photo: string, { replace = false } = {}) => {
       const root = rootRef.current!;
       if (root.dataset.open !== undefined) return;
+      const go = () => (replace ? router.replace(href) : router.push(href));
+      if (matchMedia(STILL).matches) return go();
+      show(photo);
       root.dataset.open = "";
       const part = (name: string) => root.querySelector<HTMLElement>(`.portal-${name}`)!;
       for (const image of root.querySelectorAll<HTMLElement>("[data-photo]")) image.hidden = image.dataset.photo !== photo;
@@ -91,14 +96,14 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
             done();
           };
         });
-        router.push(href);
+        go();
         await Promise.all([crossed, arrived]);
       }
       root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: "ease-out", fill: "forwards" });
       await wait(FADE_MS);
       close();
     },
-    [router, close],
+    [router, close, show],
   );
 
   const [portal] = useState<Portal>(() => ({ show, cross }));
@@ -126,7 +131,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
 
 /** A button that crosses the portal. `photo` is what is seen on the other side. */
 export function PortalLink({ href, photo, label, ...rest }: { href: string; photo: string; label: string; "aria-describedby"?: string }) {
-  const { show, cross } = useContext(PortalContext)!;
+  const { show, cross } = usePortal();
 
   useEffect(() => {
     if (matchMedia(STILL).matches) return;

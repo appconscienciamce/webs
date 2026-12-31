@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import type { SavedMap } from "@/mce/starting-map";
 import { club, event, formNotes, isOpen, MAX_ANSWER, trip, type ApplicationKind, type FormCopy } from "@/content/mce";
 
 export type FormState = {
@@ -20,15 +21,43 @@ const TIMEOUT_MS = 10_000;
 const EMAIL = /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9-]*\.)+[A-Z]{2,}$/i;
 
 /** Per connection, in the memory of this instance: friction for a script. Generous, because phones share their address. */
-const LIMIT = { max: 20, windowMs: 10 * 60_000 };
+const LIMIT = { forms: 20, maps: 200, windowMs: 10 * 60_000 };
 const recent = new Map<string, number[]>();
 
-function isFlooding(address: string) {
+async function isFlooding(what: "forms" | "maps") {
+  const address = (await headers()).get("x-forwarded-for")?.split(",")[0].trim();
+  if (!address) return false;
+  const key = `${what} ${address}`;
+  const max = LIMIT[what];
   const now = Date.now();
   if (recent.size > 5000) recent.clear();
-  const times = (recent.get(address) ?? []).filter((time) => now - time < LIMIT.windowMs);
-  recent.set(address, [...times, now].slice(-LIMIT.max - 1));
-  return times.length >= LIMIT.max;
+  const times = (recent.get(key) ?? []).filter((time) => now - time < LIMIT.windowMs);
+  recent.set(key, [...times, now].slice(-max - 1));
+  return times.length >= max;
+}
+
+/** Hands something over to MCE_INTAKE_URL. True only when that endpoint accepted it. */
+async function deliver(body: object) {
+  const url = process.env.MCE_INTAKE_URL;
+  if (!url) {
+    console.error("[mce intake] MCE_INTAKE_URL is not set");
+    return false;
+  }
+  try {
+    const token = process.env.MCE_INTAKE_TOKEN;
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
+      body: JSON.stringify(body),
+      redirect: "error",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) throw new Error(`the endpoint answered ${response.status}`);
+    return true;
+  } catch (error) {
+    console.error("[mce intake] not delivered:", error instanceof Error ? error.message : "unknown error");
+    return false;
+  }
 }
 
 const read = (data: FormData, name: string) => {
@@ -45,7 +74,7 @@ function isValid(type: string, value: string) {
   return true;
 }
 
-/** Validates an application and hands it to MCE_INTAKE_URL. It only reports success when that endpoint accepted it. */
+/** Validates an application and hands it over. It only reports success when it was accepted. */
 export async function submitApplication(_: FormState, data: FormData): Promise<FormState> {
   const kind = read(data, "kind");
   if (!Object.hasOwn(FORMS, kind)) return { status: "failed", message: formNotes.failed };
@@ -63,36 +92,22 @@ export async function submitApplication(_: FormState, data: FormData): Promise<F
     return { status: "sent" };
   }
 
-  const address = (await headers()).get("x-forwarded-for")?.split(",")[0].trim();
-  if (address && isFlooding(address)) {
+  if (await isFlooding("forms")) {
     console.warn(`[mce intake] refused a "${kind}" form: too many from the same connection`);
     return { status: "failed", message: formNotes.failed };
   }
 
-  const url = process.env.MCE_INTAKE_URL;
-  if (!url) {
-    console.error("[mce intake] MCE_INTAKE_URL is not set");
-    return { status: "failed", message: formNotes.failed };
-  }
+  const accepted = await deliver({
+    kind,
+    submissionId: read(data, "submissionId"),
+    answers,
+    utm: Object.fromEntries(UTM.map((name) => [name, read(data, name)]).filter(([, value]) => value)),
+  });
+  return accepted ? { status: "sent" } : { status: "failed", message: formNotes.failed };
+}
 
-  try {
-    const token = process.env.MCE_INTAKE_TOKEN;
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
-      body: JSON.stringify({
-        kind,
-        submissionId: read(data, "submissionId"),
-        answers,
-        utm: Object.fromEntries(UTM.map((name) => [name, read(data, name)]).filter(([, value]) => value)),
-      }),
-      redirect: "error",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!response.ok) throw new Error(`the endpoint answered ${response.status}`);
-    return { status: "sent" };
-  } catch (error) {
-    console.error("[mce intake] not delivered:", error instanceof Error ? error.message : "unknown error");
-    return { status: "failed", message: formNotes.failed };
-  }
+/** Stores the map with the registration to the class. The endpoint checks its content. */
+export async function saveMap(submissionId: string, map: SavedMap): Promise<boolean> {
+  if (!isOpen.clase_2027 || JSON.stringify(map).length > 6000 || (await isFlooding("maps"))) return false;
+  return deliver({ kind: "mapa_2027", submissionId, map });
 }

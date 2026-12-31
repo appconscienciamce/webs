@@ -65,7 +65,9 @@ Only the home changes with the domain: the rewrites are in `next.config.mjs`.
 
 - `published` in `src/content/mce.ts` opens each part on its own: `club` (`/mce`, the Club and the trip) and `masterclass` (`/2027`). While `false`, those pages are `noindex` and their forms validate but send nothing. Nothing is tracked until one of them is open.
 - `MCE_INTAKE_URL` and `MCE_INTAKE_TOKEN`: where the forms are delivered. The applications become leads in the Panel; the endpoint is documented in the repo of the backend. Set both before opening anything.
-- That endpoint does not take the registrations to the class (`clase_2027`) yet: do not open `masterclass` before it does.
+- Before opening `masterclass`, send one registration and its map, and check that both show up in the Panel.
+- WhatsApp groups: `eventThanks.group`, `clubThanks.group` and `tripThanks.group` in `src/content/mce.ts`. Without a link, the button does not show once the page is open.
+- `public/mce/musica.m4a` is an original piece made for these pages. The moon comes from NASA's public domain map.
 
 ## Design notes
 

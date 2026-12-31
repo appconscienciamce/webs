@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Photo } from "@/content/mce";
+import { hush } from "./music";
 
 function Play() {
   return (
@@ -59,6 +60,7 @@ export function ClubVideo({ src, title, poster, pending }: { src: string | null;
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey) return;
               e.preventDefault();
+              hush();
               setPlaying(true);
             }}
           >

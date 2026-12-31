@@ -3,6 +3,7 @@ import { Averia_Serif_Libre, Instrument_Sans, Instrument_Serif } from "next/font
 import { SierraTracking } from "@/components/sierra-tracking";
 import { home, published, robotsFor } from "@/content/mce";
 import { KeepAttribution } from "@/mce/keep-attribution";
+import { Music } from "@/mce/music";
 import { PortalProvider } from "@/mce/portal";
 import "./mce.css";
 
@@ -39,6 +40,7 @@ export default function MceLayout({ children }: { children: React.ReactNode }) {
       <body>
         <PortalProvider>{children}</PortalProvider>
         <KeepAttribution />
+        <Music />
         {(published.club || published.masterclass) && <SierraTracking />}
       </body>
     </html>
