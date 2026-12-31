@@ -134,7 +134,6 @@ em {
 }
 
 h1:focus,
-.form-sent:focus,
 .form-error:focus {
   outline: none;
 }
@@ -1207,11 +1206,6 @@ h1:focus,
   text-underline-offset: 3px;
 }
 
-.form-sent {
-  display: grid;
-  gap: 12px;
-}
-
 /* The legal pages: only text, at a comfortable width. */
 .legal {
   display: grid;
@@ -1251,24 +1245,6 @@ h1:focus,
   gap: 6px;
   padding-left: 1.2em;
   list-style: disc;
-}
-
-.form-sent .button,
-.form-sent .link {
-  justify-self: start;
-}
-
-.form-sent .button {
-  margin-top: 12px;
-}
-
-.form-sent h2 {
-  font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem);
-}
-
-.form-saved {
-  color: var(--soft);
-  overflow-wrap: anywhere;
 }
 
 /* Club: the video and the form, in one screen */
@@ -1473,8 +1449,7 @@ h1:focus,
   padding: 0 var(--gutter) 72px;
 }
 
-.threshold .form,
-.threshold .form-sent {
+.threshold .form {
   margin-top: 16px;
 }
 
@@ -1616,6 +1591,276 @@ h1:focus,
 
   .arrived-photo img {
     object-position: 50% 74%;
+  }
+}
+
+.only-upright {
+  display: none !important;
+}
+
+@media (max-aspect-ratio: 1 / 1) {
+  .only-upright {
+    display: block !important;
+  }
+
+  .only-wide {
+    display: none !important;
+  }
+}
+
+.arrived-body .lead {
+  color: var(--silver);
+  text-wrap: balance;
+}
+
+.arrived-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: center;
+  gap: 12px 16px;
+  margin-top: 8px;
+}
+
+/* The class: the moon comes up over the group on the summit. */
+.arrived[data-scene="moon"] .arrived-photo {
+  isolation: isolate;
+  height: 100svh;
+  animation: none;
+}
+
+.arrived[data-scene="moon"] .arrived-photo img {
+  object-position: 50% 76%;
+  animation: none;
+}
+
+.arrived[data-scene="moon"] .arrived-photo::after {
+  z-index: 3;
+  background: linear-gradient(transparent 82%, var(--ink));
+}
+
+.arrived[data-scene="moon"] .arrived-photo .arrived-front {
+  z-index: 2;
+}
+
+.arrived-moon {
+  position: absolute;
+  top: 16svh;
+  left: 50%;
+  z-index: 2;
+  width: min(72vw, 36svh);
+  translate: -50% 0;
+  filter: drop-shadow(0 0 60px rgb(255 255 255 / 0.35));
+}
+
+/* Upright, the text needs half of the screen: the scene goes up and gets smaller. */
+@media (max-aspect-ratio: 1 / 1) {
+  .arrived[data-scene="moon"] .arrived-photo {
+    height: 56svh;
+  }
+
+  .arrived-moon {
+    top: 10.5svh;
+    width: min(62vw, 28svh);
+  }
+}
+
+/* The Club: everyone in a circle, and the symbol made of light. */
+.arrived[data-scene="sign"] .arrived-photo {
+  height: 100svh;
+}
+
+.arrived[data-scene="sign"] .arrived-photo img {
+  object-position: 50% 100%;
+  filter: saturate(0.55) brightness(0.62);
+}
+
+.arrived[data-scene="sign"] .arrived-photo::after {
+  background:
+    radial-gradient(ellipse 60% 46% at 50% 42%, transparent, rgb(11 11 11 / 0.55)),
+    linear-gradient(rgb(11 11 11 / 0.55), transparent 30%, rgb(11 11 11 / 0.35) 52%, rgb(11 11 11 / 0.9) 86%, var(--ink));
+}
+
+.sign {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(84vw, 480px, 60svh);
+  margin-bottom: 22svh;
+}
+
+.sign > * {
+  grid-area: 1 / 1;
+}
+
+.sign svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sign img {
+  width: 27%;
+  height: auto;
+  filter: drop-shadow(0 0 22px rgb(255 255 255 / 0.55));
+}
+
+.sign path {
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+
+.sign-glow {
+  stroke-width: 12;
+  opacity: 0.28;
+  filter: blur(9px);
+}
+
+.sign-line {
+  stroke-width: 1.6;
+  opacity: 0.8;
+}
+
+.sign-spark {
+  stroke-width: 4;
+  filter: drop-shadow(0 0 7px #fff);
+}
+
+.sign .sign-spark {
+  stroke-dasharray: 0.035 0.965;
+}
+
+.sign-burst {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 22%, transparent 60%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sparks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sparks i {
+  position: absolute;
+  bottom: -6px;
+  left: calc(var(--x) * 1%);
+  width: calc(var(--big) * 1px);
+  height: calc(var(--big) * 1px);
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+}
+
+@keyframes float-up {
+  12% {
+    opacity: 0.85;
+  }
+
+  80% {
+    opacity: 0.25;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc((var(--big) - 2) * 40px), -92svh);
+  }
+}
+
+@keyframes moonrise {
+  from {
+    transform: translateY(58svh);
+    opacity: 0.2;
+  }
+}
+
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes run {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    filter: brightness(4) blur(12px);
+  }
+}
+
+/* The portal takes its last second here: the scene starts as it opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .arrived-moon {
+    animation: moonrise 4.6s 0.5s cubic-bezier(0.16, 0.8, 0.2, 1) backwards;
+  }
+
+  .sparks i {
+    animation: float-up calc(7s + var(--big) * 2.4s) calc(1.6s + var(--n) * 0.55s) ease-out infinite;
+  }
+
+  .sign-glow,
+  .sign-line {
+    animation: trace 2.1s 1.1s cubic-bezier(0.6, 0, 0.3, 1) backwards;
+  }
+
+  .sign-spark {
+    animation: run 7s 3.2s linear infinite;
+  }
+
+  .sign-burst {
+    animation: burst 1.5s 3s ease-out;
+  }
+
+  .sign img {
+    animation: appear 1.3s 3.05s var(--ease) backwards;
+  }
+
+  .arrived[data-scene] .arrived-body > * {
+    animation: out-of-mist 1.1s 2.4s var(--ease) backwards;
+  }
+
+  .arrived[data-scene="sign"] .arrived-body > * {
+    animation-delay: 3.5s;
+  }
+
+  .arrived[data-scene] .arrived-body > h1 ~ * {
+    animation-delay: 3s;
+  }
+
+  .arrived[data-scene="sign"] .arrived-body > h1 ~ * {
+    animation-delay: 4.2s;
+  }
+
+  .arrived[data-scene] .arrived-body > .sign {
+    animation: none;
   }
 }
 
@@ -2454,8 +2699,7 @@ h1.dawn-title {
   padding: 0 var(--gutter) 64px;
 }
 
-.registration .form,
-.registration .form-sent {
+.registration .form {
   margin-top: 14px;
 }
 
@@ -2570,148 +2814,383 @@ h1.dawn-title {
 
 }
 
-/* The starting map: one question at a time, one more stretch of the route with each answer */
+/* The starting map: a night with the group on the summit, and a moon for every answer */
+
+.moon {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.moon-edge {
+  fill: #0d0d0f;
+  stroke: rgb(255 255 255 / 0.3);
+  stroke-width: 0.8;
+}
+
+.moon-dark {
+  opacity: 0.16;
+}
+
+/* Its own layer, so the night stays over the colour of the page. */
+main:has(> .night) {
+  isolation: isolate;
+}
+
+.night {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.night img {
+  object-fit: cover;
+  object-position: 50% 45%;
+  transition: object-position 2.4s var(--ease);
+}
+
+/* With the result the eyes go up: the summit leaves by the bottom. */
+main:has(> .result) .night img {
+  object-position: 50% 12%;
+}
+
+/* Upright, the photo is as tall as the screen: a longer one leaves the group under the answers. */
+@media (max-aspect-ratio: 2 / 3) {
+  .night {
+    inset: 0 0 -32%;
+    transition: translate 2.4s var(--ease);
+  }
+
+  main:has(> .result) .night {
+    translate: 0 20%;
+  }
+}
+
+/* Stars: points of light repeated at three different distances. */
+.night::before,
+.night::after,
+.arrived[data-scene="moon"] .arrived-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 30%;
+  z-index: 1;
+  background:
+    radial-gradient(1.2px 1.2px at 22% 31%, #fff, transparent) 0 0 / 310px 270px,
+    radial-gradient(1px 1px at 71% 64%, rgb(255 255 255 / 0.8), transparent) 0 0 / 230px 310px,
+    radial-gradient(1.6px 1.6px at 48% 12%, #fff, transparent) 0 0 / 530px 410px,
+    radial-gradient(1px 1px at 86% 82%, rgb(255 255 255 / 0.6), transparent) 0 0 / 170px 190px;
+  -webkit-mask: linear-gradient(#000 40%, transparent);
+  mask: linear-gradient(#000 40%, transparent);
+  opacity: 0.75;
+}
+
+.night::after {
+  background-position: 120px 60px, 60px 150px, 260px 200px, 90px 40px;
+  opacity: 0.4;
+}
 
 .quiz {
   display: grid;
-  align-content: center;
-  gap: 24px;
+  grid-template-rows: auto 1fr auto;
+  gap: 20px;
   min-height: calc(100svh - 76px);
-  padding: 0 var(--gutter) 24px;
+  padding: 4px var(--gutter) calc(20px + env(safe-area-inset-bottom));
+  text-align: center;
 }
 
-/* A window on the map, which moves with each answer. */
-.quiz-map {
+/* The map as it fills: one moon for each area. */
+.quiz-areas {
   position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   justify-self: center;
-  width: 100%;
-  height: clamp(96px, 23svh, 300px);
-  overflow: hidden;
-  -webkit-mask: linear-gradient(transparent, #000 24%, #000 76%, transparent);
-  mask: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+  width: min(100%, 560px);
 }
 
-.quiz-map .egypt-map {
-  --back: 0.86;
+.quiz-areas::before {
+  content: "";
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 660px;
-  translate: var(--look-x) var(--look-y);
-  transition: translate 0.9s var(--ease);
+  top: 13px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.3) 8%, rgb(255 255 255 / 0.3) 92%, transparent);
 }
 
-.quiz-map .map-head {
-  display: none;
+.quiz-areas li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--soft);
+  font-size: 0.8125rem;
+  transition: color 0.5s;
 }
 
-.quiz-map .map-glow,
-.quiz-map .map-walked {
-  transition: stroke-dashoffset 0.9s var(--ease);
+.quiz-areas .moon {
+  width: 26px;
+  transition: scale 0.6s var(--ease);
+}
+
+.quiz-areas [data-now] {
+  color: var(--paper);
+}
+
+.quiz-areas [data-now] .moon {
+  scale: 1.3;
 }
 
 .quiz-body {
   display: grid;
+  align-content: center;
+  justify-items: center;
   gap: 14px;
 }
 
 .quiz-step {
   color: var(--silver);
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .quiz h1 {
-  min-height: 3em;
-  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3.5rem);
-  line-height: 1.04;
+  max-width: 17em;
+  font-size: clamp(1.875rem, 1.2rem + 3vw, 4rem);
+  line-height: 1.06;
 }
 
 .quiz-instruction {
-  color: var(--soft);
+  max-width: 30em;
+  text-wrap: balance;
+  color: var(--silver);
   line-height: 1.4;
 }
 
 .quiz-answers {
   display: grid;
-  gap: 8px;
-  margin-top: 4px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: clamp(4px, 2vw, 28px);
+  width: min(100%, 760px);
+  margin-top: clamp(16px, 4svh, 44px);
 }
 
-.quiz-answers button,
-.result-areas button {
-  min-height: 50px;
-  padding: 0 20px;
-  border: 1px solid var(--edge);
-  border-radius: 999px;
+.quiz-answers button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 12px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 16px;
   background: none;
-  color: inherit;
+  color: var(--silver);
   font: inherit;
+  font-size: clamp(0.8125rem, 0.72rem + 0.4vw, 1.0625rem);
   font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
   touch-action: manipulation;
+  transition: color 0.3s;
+}
+
+.quiz-answers .moon {
+  width: min(100%, 104px);
+  transform-origin: 50% 100%;
+  border-radius: 50%;
   transition:
-    background-color 0.15s,
-    transform 0.15s var(--ease);
+    scale 0.6s var(--ease),
+    filter 0.6s;
 }
 
-.quiz-answers button:active,
-.result-areas button:active {
-  transform: scale(0.97);
+.quiz-answers [aria-pressed="true"] {
+  color: #fff;
 }
 
-.quiz-answers [aria-pressed="true"],
-.result-areas [aria-pressed="true"] {
-  border-color: var(--fill);
-  background: var(--fill);
-  color: var(--on-fill);
+.quiz-answers [aria-pressed="true"] .moon {
+  scale: 1.1;
+  filter: drop-shadow(0 0 18px rgb(255 255 255 / 0.6));
+}
+
+/* Once chosen, the rest goes out and the moon stays alone for an instant. */
+.quiz[data-chosen] .quiz-body > :not(.quiz-answers),
+.quiz[data-chosen] .quiz-answers button:not([aria-pressed="true"]) {
+  opacity: 0;
+  filter: blur(8px);
+  transition:
+    opacity 0.45s,
+    filter 0.45s;
+}
+
+.quiz[data-chosen] .quiz-answers [aria-pressed="true"] .moon {
+  scale: 1.3;
+  filter: drop-shadow(0 0 34px rgb(255 255 255 / 0.85));
 }
 
 .quiz-nav {
   display: flex;
   justify-content: space-between;
+  justify-self: center;
+  width: min(100%, 760px);
+}
+
+.quiz-nav .link {
+  color: var(--silver);
 }
 
 .quiz-nav :disabled {
   visibility: hidden;
 }
 
-@keyframes step-in {
+@keyframes out-of-mist {
   from {
     opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-@keyframes fill-in {
-  from {
-    transform: translateX(-100%);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .quiz h1,
-  .result-plan {
-    animation: step-in 0.4s var(--ease);
-  }
-
-  .result .bar i {
-    animation: fill-in 0.9s calc(var(--i) * 110ms) var(--ease) backwards;
+    filter: blur(14px);
+    translate: 0 10px;
   }
 }
 
 @media (hover: hover) {
   .quiz-answers button:hover {
-    border-color: var(--silver);
-    background: var(--silver);
-    color: var(--ink);
+    color: #fff;
   }
 
-  .result-areas button:not([aria-pressed="true"]):hover {
-    background: var(--panel);
+  .quiz-answers button:hover .moon {
+    scale: 1.1;
+    filter: drop-shadow(0 0 16px rgb(255 255 255 / 0.45));
   }
 }
 
-.result {
+/* The result: the four moons in the sky, and a sheet of paper with the first step */
+
+.result-sky {
+  display: grid;
+  justify-items: center;
+  gap: clamp(24px, 4svh, 44px);
+  padding: 24px var(--gutter) 88px;
+  text-align: center;
+}
+
+.result h1 {
+  max-width: 14em;
+  font-size: clamp(2.75rem, 1.6rem + 4.4vw, 5.5rem);
+}
+
+.result h1 em {
+  margin: 0 -0.14em;
+  padding: 0.12em 0.14em;
+  background: var(--platinum) 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.area-moons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px 20px;
+  width: min(100%, 1120px);
+}
+
+.area-moon {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.area-moon .moon {
+  width: min(100%, 210px);
+  margin-bottom: 14px;
+  border-radius: 50%;
+  transition:
+    scale 0.7s var(--ease),
+    filter 0.7s;
+}
+
+.area-moon strong {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.area-score {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2.5rem, 2rem + 1.6vw, 3.75rem);
+  line-height: 1;
+}
+
+.area-score b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.area-moon small {
+  color: var(--silver);
+  font-size: 0.9375rem;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.area-moons:has([aria-pressed="true"]) .area-moon:not([aria-pressed="true"]) {
+  color: var(--silver);
+}
+
+.area-moon[aria-pressed="true"] .moon {
+  scale: 1.06;
+  filter: drop-shadow(0 0 30px rgb(255 255 255 / 0.55));
+}
+
+/* A small mark under the chosen one, besides its light. */
+.area-moon::after {
+  content: "";
+  width: 28px;
+  height: 3px;
+  margin-top: 10px;
+  border-radius: 3px;
+  background: var(--paper);
+  scale: 0 1;
+  transition: scale 0.5s var(--ease);
+}
+
+.area-moon[aria-pressed="true"]::after {
+  scale: 1;
+}
+
+@media (hover: hover) {
+  .area-moon:not([aria-pressed="true"]):hover .moon {
+    scale: 1.04;
+    filter: drop-shadow(0 0 18px rgb(255 255 255 / 0.35));
+  }
+}
+
+/* Only on paper: a moon does not print well. */
+.result .bars {
+  display: none;
+}
+
+.result-habit {
+  max-width: 34em;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.result-sheet {
   --soft: #565653;
   --line: #d0d0cc;
   --accent: var(--ink);
@@ -2719,26 +3198,38 @@ h1.dawn-title {
   --on-fill: var(--paper);
   --button: linear-gradient(#4a4a47, #1c1c1b 55%, #0b0b0b);
   --point: #fff;
-  display: grid;
-  gap: 64px;
-  min-height: calc(100svh - 76px);
-  padding: 48px var(--gutter) 72px;
+  position: relative;
+  max-width: 1240px;
+  margin: -40px auto 0;
+  padding: clamp(36px, 5vw, 72px) clamp(20px, 5vw, 80px) calc(56px + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
   background: var(--paper);
   color: var(--ink);
   color-scheme: light;
+  box-shadow: 0 -20px 80px rgb(255 255 255 / 0.1);
 }
 
-.result h1,
-.result h2 {
-  margin-bottom: 28px;
-  font-size: clamp(2.5rem, 1.5rem + 3.2vw, 4.5rem);
+.result-sheet h2 {
+  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem);
 }
 
-.result h2 {
-  margin-bottom: 16px;
+.result-why {
+  max-width: 36em;
+  margin-top: 14px;
+  color: var(--soft);
+  font-size: 1.125rem;
+  text-wrap: pretty;
 }
 
-.result h3 {
+.result-plan {
+  display: grid;
+  gap: 32px;
+  margin-top: 32px;
+  font-size: 1.1875rem;
+}
+
+.result-plan h3 {
+  margin-bottom: 8px;
   color: var(--soft);
   font-family: inherit;
   font-size: 1rem;
@@ -2746,122 +3237,256 @@ h1.dawn-title {
   letter-spacing: 0;
 }
 
-.result-habit {
-  margin-top: 28px;
-  font-size: 1.1875rem;
-}
-
-.result-note {
-  margin-top: 12px;
-  color: var(--soft);
-  font-size: 0.9375rem;
-}
-
-.result-areas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.result-plan {
-  display: grid;
-  gap: 6px;
-  margin-top: 32px;
-  font-size: 1.1875rem;
-}
-
-.result-plan p {
-  margin-bottom: 20px;
-}
-
 .result-first {
-  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem);
-  line-height: 1.18;
+  margin-bottom: 28px;
+  font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem);
+  line-height: 1.16;
   letter-spacing: -0.015em;
   text-wrap: pretty;
 }
 
 .result-commitment {
   display: grid;
-  gap: 6px 10px;
-  padding: 20px;
-  border-radius: 16px;
+  align-content: start;
+  gap: 6px;
+  padding: clamp(20px, 2.4vw, 32px);
+  border-radius: 20px;
   background: var(--panel);
   font-weight: 600;
 }
 
-.result-commitment textarea,
-.result-commitment select {
+.result-commitment textarea {
   width: 100%;
   min-height: 48px;
-  padding: 8px 0;
+  margin-bottom: 14px;
+  padding: 6px 0 10px;
   border: 0;
   border-bottom: 1px solid var(--edge);
   border-radius: 0;
   background: none;
   color: inherit;
-  font: inherit;
+  font: 400 1.375rem/1.25 var(--font-display), Georgia, serif;
   resize: none;
   field-sizing: content;
+}
+
+.result-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.result-days button {
+  aspect-ratio: 1;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(0.75rem, 0.66rem + 0.3vw, 0.9375rem);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.day-full {
+  display: none;
+}
+
+.result-days [aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (hover: hover) {
+  .result-days button:not([aria-pressed="true"]):hover {
+    background: var(--line);
+  }
 }
 
 .result-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 28px;
-  margin-top: 28px;
+  gap: 8px 28px;
+  margin-top: 36px;
 }
 
 .result-class {
-  margin-top: 24px;
+  margin-top: 20px;
   color: var(--soft);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .quiz-body > * {
+    animation: out-of-mist 0.75s var(--ease) backwards;
+  }
+
+  .quiz-body > .quiz-instruction {
+    animation-delay: 0.12s;
+  }
+
+  .quiz-body > .quiz-answers {
+    animation-delay: 0.2s;
+  }
+
+  .area-moon {
+    animation: out-of-mist 1.2s calc(0.25s + var(--i) * 0.26s) var(--ease) backwards;
+  }
+
+  .result-plan {
+    animation: come-up 0.6s var(--ease);
+  }
+}
+
+@media (min-width: 760px) {
+  .area-moons {
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(20px, 3vw, 48px);
+  }
+}
+
 @media (min-width: 900px) {
-  .quiz {
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: clamp(48px, 7vw, 120px);
-    padding-bottom: 76px;
+  .result-plan {
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(40px, 6vw, 96px);
+    margin-top: 40px;
   }
+}
 
-  .quiz-map {
-    order: 1;
-    width: 100%;
-    height: min(84svh, 50vw);
-    -webkit-mask: linear-gradient(transparent, #000 5%, #000 78%, transparent);
-    mask: linear-gradient(transparent, #000 5%, #000 78%, transparent);
-  }
-
-  /* Here the whole route fits. */
-  .quiz-map .egypt-map {
-    --back: 1;
-    top: 0;
-    width: auto;
-    height: 134%;
-    translate: -57% 0;
-  }
-
+/* A phone on its side. */
+@media (max-height: 520px) {
   .quiz-answers {
-    display: flex;
-    flex-wrap: wrap;
+    margin-top: 4px;
   }
 
-  .quiz-answers button {
-    padding: 0 16px;
+  .quiz-answers .moon {
+    width: 56px;
   }
 
-  .quiz-nav {
-    justify-content: start;
-    gap: 32px;
+  .quiz h1 {
+    font-size: 1.625rem;
   }
+}
 
-  .result {
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(48px, 8vw, 140px);
-    padding-top: 72px;
+/* A second button that does not compete with the first. */
+.button-quiet {
+  --point: transparent;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35);
+  color: var(--paper);
+}
+
+.result-sheet .button-quiet {
+  background: var(--button);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+}
+
+@media (hover: hover) {
+  .button-quiet:hover {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.8);
+  }
+}
+
+.group-pending {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.group-pending .button {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.group-pending small {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+/* The switch of the music: four bars that move while it plays */
+.music {
+  position: fixed;
+  top: 16px;
+  right: max(12px, calc(var(--gutter) - 8px));
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 50%;
+  background: rgb(11 11 11 / 0.62);
+  color: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.3s;
+}
+
+.music:focus-visible {
+  outline-color: #fff;
+  box-shadow: 0 0 0 6px var(--ink);
+}
+
+.music span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+}
+
+.music i {
+  width: 2px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  scale: 1 0.22;
+}
+
+/* Off: the bars lie down, with a line across. */
+.music:not([data-playing]) span::after {
+  content: "";
+  position: absolute;
+  inset: 50% -5px auto;
+  height: 1.5px;
+  background: currentColor;
+  rotate: -45deg;
+}
+
+@keyframes beat {
+  50% {
+    scale: 1 var(--tall);
+  }
+}
+
+.music[data-playing] i {
+  scale: 1 0.4;
+  animation: beat var(--pace) ease-in-out infinite;
+}
+
+.music i:nth-child(1) { --tall: 0.75; --pace: 1.3s; }
+.music i:nth-child(2) { --tall: 1; --pace: 1.7s; }
+.music i:nth-child(3) { --tall: 0.6; --pace: 1.1s; }
+.music i:nth-child(4) { --tall: 0.9; --pace: 1.5s; }
+
+@media (hover: hover) {
+  .music:hover {
+    border-color: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music[data-playing] i {
+    scale: 1 var(--tall);
+    animation: none;
   }
 }
 
@@ -2889,11 +3514,35 @@ h1.dawn-title {
     color: #111;
   }
 
-  .result {
+  .night,
+  .music,
+  .area-moons {
+    display: none;
+  }
+
+  .result-sky,
+  .result-sheet {
     display: block;
-    min-height: 0;
+    max-width: none;
+    margin: 0;
     padding: 0;
+    box-shadow: none;
     font-size: 11pt;
+    text-align: left;
+  }
+
+  .result h1 em {
+    background: none;
+    color: inherit;
+  }
+
+  .result .bars {
+    --line: #d0d0cc;
+    --soft: #565653;
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+    max-width: none;
   }
 
   .result h1,
@@ -2913,8 +3562,8 @@ h1.dawn-title {
     font-size: 15pt;
   }
 
-  .bars {
-    gap: 2mm;
+  .bars li {
+    margin-bottom: 1mm;
   }
 
   .brand {
@@ -2931,11 +3580,12 @@ h1.dawn-title {
     margin-top: 4mm;
   }
 
-  .result-step {
-    margin-top: 6mm;
+  .result-sheet {
+    margin-top: 7mm;
   }
 
   .result-plan {
+    display: block;
     margin-top: 0;
   }
 
@@ -2950,11 +3600,48 @@ h1.dawn-title {
     -webkit-print-color-adjust: exact;
   }
 
-  .result-commitment textarea,
-  .result-commitment select {
+  .result-commitment textarea {
     min-height: 0;
     padding: 1mm 0;
-    appearance: none;
+    font-size: 13pt;
+  }
+
+  /* Only the chosen day, written whole. */
+  .result-days {
+    display: block;
+  }
+
+  .result-days button {
+    display: none;
+    aspect-ratio: auto;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 13pt;
+  }
+
+  .result-days [aria-pressed="true"] {
+    display: block;
+    min-height: 0;
+    background: none;
+    color: inherit;
+  }
+
+  .day-short {
+    display: none;
+  }
+
+  .day-full {
+    display: inline;
+  }
+
+  /* Without a day, its line goes too. */
+  .result-commitment:not(:has([aria-pressed="true"])) > p {
+    display: none;
+  }
+
+  .bar i {
+    background: #111;
   }
 
   .bar,
@@ -2964,8 +3651,7 @@ h1.dawn-title {
   }
 
   .result-actions,
-  .result-areas,
-  .result-step > h2 + p {
+  .result-why {
     display: none;
   }
 }
