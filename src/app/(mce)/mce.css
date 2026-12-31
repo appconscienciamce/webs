@@ -1196,9 +1196,62 @@ h1:focus,
   font-size: 0.875rem;
 }
 
+.form-privacy {
+  color: var(--soft);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.form-privacy a,
+.legal a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .form-sent {
   display: grid;
   gap: 12px;
+}
+
+/* The legal pages: only text, at a comfortable width. */
+.legal {
+  display: grid;
+  gap: 16px;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: clamp(24px, 6vw, 64px) var(--gutter) 96px;
+  color: var(--silver);
+  line-height: 1.65;
+}
+
+.legal-kicker {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.legal h1 {
+  margin-bottom: 12px;
+  color: var(--paper);
+  font-size: clamp(2.25rem, 1.6rem + 3vw, 3.75rem);
+}
+
+.legal h2 {
+  color: var(--paper);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.legal section {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.legal ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 1.2em;
+  list-style: disc;
 }
 
 .form-sent .button,
