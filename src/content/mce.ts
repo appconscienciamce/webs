@@ -118,23 +118,11 @@ export const club = {
   },
   title: ["Club", "MCE"] as TitleParts,
   text: "Un espacio para trabajar tu identidad, tus hábitos y tu forma de liderar junto a otros emprendedores.",
-  /** YouTube or Vimeo embed URL, with subtitles and without autoplay. While null, the page shows the photo alone. */
+  /** YouTube or Vimeo embed URL, with subtitles. It starts when pressed. While null, a published page shows the photo alone. */
   video: null as string | null,
   videoTitle: "¿Qué es el Club?",
   poster: { src: "/media/santiago/dia-1.webp", alt: "Santiago Gómez de pie en el centro de una ronda de trabajo" },
   videoPending: "Acá va el video de Santi",
-  yes: {
-    title: "Es para vos si",
-    items: [
-      "Sabés que podés dar más en tu negocio y en tu vida, y todavía no lográs sostenerlo.",
-      "Entendés mucho de desarrollo personal, pero tu día a día sigue igual.",
-      "Querés crecer en lo material sin dejar de lado lo espiritual.",
-    ],
-  },
-  no: {
-    title: "No es para vos si",
-    items: ["Buscás otra estrategia de ventas.", "Hoy no podés hacerte un lugar en la semana para entrenar."],
-  },
   formTitle: "Aplicar al Club",
   form: {
     kind: "club_mce",
