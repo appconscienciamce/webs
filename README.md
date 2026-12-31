@@ -49,6 +49,21 @@ archive/v3-la-restauracion/  # previous design, excluded from type-checking
 
 What is still unapproved lives in `PENDIENTES_SANTIAGO.md`, not on the page.
 
+## Consciencia MCE pages
+
+They live next to the bootcamp with their own root layout and styles: `src/app/(mce)/`, `src/mce/`, `public/mce/`. All the copy is in `src/content/mce.ts`.
+
+| Domain | Home |
+|---|---|
+| `bootcamp.conscienciamce.com` | the bootcamp |
+| `club.conscienciamce.com` | `/mce` (links to `/mce/club` and `/mce/viaje`) |
+| `masterclass.conscienciamce.com` | `/2027` (leads to `/2027/mapa`) |
+
+Only the home changes with the domain: the rewrites are in `next.config.mjs`.
+
+- `published` in `src/content/mce.ts`: while `false`, the pages are `noindex`, nothing is tracked and the forms validate but send nothing.
+- `MCE_INTAKE_URL` (and `MCE_INTAKE_TOKEN`, if the endpoint asks for one): where the forms are delivered. Set it before turning `published` on.
+
 ## Design notes
 
 Concept: **Creative Operating System**. A dark desktop holds a window, and the window opens into the living board.
