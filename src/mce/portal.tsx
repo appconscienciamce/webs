@@ -7,10 +7,14 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { CtaContent } from "@/components/cta-content";
 import { STILL } from "./stage";
 
+/** The page goes dark before the door shows. */
+const DARK_MS = 260;
+/** Without the door and what is behind it by then, the page only fades: half a door is worse than none. */
+const PHOTOS_MS = 1500;
 /** When the new page is asked for, while the door is still being crossed. */
-const CHANGE_MS = 950;
+const CHANGE_MS = 690;
 /** When the door has been crossed. Timed apart from the animation, which stops if the person switches tabs. */
-const CROSSED_MS = 1610;
+const CROSSED_MS = 1350;
 const FADE_MS = 650;
 /** Without the new page by then, the browser takes over. */
 const GIVE_UP_MS = 9000;
@@ -59,28 +63,36 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       show(photo);
       root.dataset.open = "";
       const part = (name: string) => root.querySelector<HTMLElement>(`.portal-${name}`)!;
-      for (const image of root.querySelectorAll<HTMLElement>("[data-photo]")) image.hidden = image.dataset.photo !== photo;
       const play = (name: string, frames: Keyframe[], duration: number, delay: number, easing: string) =>
         part(name).animate(frames, { duration, delay, easing, fill: "both" });
 
       play("dark", [{ opacity: 0 }, { opacity: 1 }], 420, 0, "ease-out");
-      play("scene", [{ opacity: 0 }, { opacity: 1 }], 420, 260, "ease-out");
-      play("light", [{ opacity: 1 }, { opacity: 0.92, offset: 0.35 }, { opacity: 0 }], 900, 620, "ease-in-out");
-      play("beyond", [{ transform: "scale(1.28)" }, { transform: "scale(1)" }], 1500, 260, "cubic-bezier(0.3, 0, 0.2, 1)");
-      play(
-        "door",
-        [
-          { transform: "scale(0.62)", easing: "cubic-bezier(0.3, 0, 0.4, 1)" },
-          { transform: "scale(0.86)", offset: 0.42, easing: "cubic-bezier(0.6, 0, 0.9, 0.5)" },
-          { transform: "scale(9)" },
-        ],
-        1350,
-        260,
-        "linear",
-      );
+      part("scene").style.visibility = "hidden";
+      await wait(DARK_MS);
+      for (const image of root.querySelectorAll<HTMLElement>("[data-photo]")) image.hidden = image.dataset.photo !== photo;
+      const images = [...root.querySelectorAll<HTMLImageElement>(".portal-door img, [data-photo]:not([hidden]) img")];
+      const ready = await Promise.race([Promise.all(images.map((image) => image.decode())).then(() => images.length > 1, () => false), wait(PHOTOS_MS)]);
 
-      const crossed = wait(CROSSED_MS);
-      await wait(CHANGE_MS);
+      let crossed = Promise.resolve();
+      if (ready) {
+        part("scene").style.visibility = "";
+        play("scene", [{ opacity: 0 }, { opacity: 1 }], 420, 0, "ease-out");
+        play("light", [{ opacity: 1 }, { opacity: 0.92, offset: 0.35 }, { opacity: 0 }], 900, 360, "ease-in-out");
+        play("beyond", [{ transform: "scale(1.28)" }, { transform: "scale(1)" }], 1500, 0, "cubic-bezier(0.3, 0, 0.2, 1)");
+        play(
+          "door",
+          [
+            { transform: "scale(0.62)", easing: "cubic-bezier(0.3, 0, 0.4, 1)" },
+            { transform: "scale(0.86)", offset: 0.42, easing: "cubic-bezier(0.6, 0, 0.9, 0.5)" },
+            { transform: "scale(9)" },
+          ],
+          CROSSED_MS,
+          0,
+          "linear",
+        );
+        crossed = wait(CROSSED_MS);
+        await wait(CHANGE_MS);
+      }
       if (href.startsWith("#")) {
         await crossed;
         const place = document.getElementById(href.slice(1))!;

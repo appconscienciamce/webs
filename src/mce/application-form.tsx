@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { submitApplication, type FormState } from "@/app/(mce)/actions";
 import { CtaContent } from "@/components/cta-content";
@@ -29,8 +30,10 @@ export function ApplicationForm({ copy }: { copy: FormCopy }) {
   // `pending` only changes on the next render: a fast double tap gets there first.
   const busy = useRef(false);
   const done = state.status === "sent" || state.status === "preview";
+  const router = useRouter();
   const { show, cross } = usePortal();
-  const { href, photo } = copy.thanks;
+  const { href, photo: wide, upright } = copy.thanks;
+  const photo = useRef(wide);
   const waiting = pending || done;
 
   useEffect(() => {
@@ -39,17 +42,21 @@ export function ApplicationForm({ copy }: { copy: FormCopy }) {
 
   useEffect(() => {
     // A little later, so it does not compete with the page.
-    const later = setTimeout(() => show(photo), 4000);
+    const later = setTimeout(() => {
+      if (upright && matchMedia("(max-aspect-ratio: 1 / 1)").matches) photo.current = upright;
+      show(photo.current);
+      router.prefetch(href);
+    }, 2500);
     return () => clearTimeout(later);
-  }, [show, photo]);
+  }, [show, router, href, upright]);
 
   useEffect(() => {
     if (!done) return;
     const { id } = sent.current;
     rememberSignup(id, String(new FormData(formRef.current!).get("name") ?? ""));
     // Replaced, so going back does not offer to send it again.
-    cross(`${href}?r=${id}`, photo, { replace: true });
-  }, [done, cross, href, photo]);
+    cross(`${href}?r=${id}`, photo.current, { replace: true });
+  }, [done, cross, href]);
 
   useEffect(() => {
     if (state.status === "invalid") {
