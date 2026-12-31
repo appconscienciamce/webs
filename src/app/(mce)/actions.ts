@@ -1,6 +1,7 @@
 "use server";
 
-import { club, event, formNotes, published, trip, type ApplicationKind, type FormCopy } from "@/content/mce";
+import { headers } from "next/headers";
+import { club, event, formNotes, isOpen, MAX_ANSWER, trip, type ApplicationKind, type FormCopy } from "@/content/mce";
 
 export type FormState = {
   status: "idle" | "invalid" | "failed" | "sent" | "preview";
@@ -14,17 +15,31 @@ const FORMS: Record<ApplicationKind, FormCopy> = {
   clase_2027: event.form,
 };
 const UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content"] as const;
-const MAX_LENGTH = 2000;
 const TIMEOUT_MS = 10_000;
+/** The rule of the endpoint (zod): an address it would refuse is marked in the form, not lost on the way. */
+const EMAIL = /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9-]*\.)+[A-Z]{2,}$/i;
+
+/** Per connection, in the memory of this instance: friction for a script. Generous, because phones share their address. */
+const LIMIT = { max: 20, windowMs: 10 * 60_000 };
+const recent = new Map<string, number[]>();
+
+function isFlooding(address: string) {
+  const now = Date.now();
+  if (recent.size > 5000) recent.clear();
+  const times = (recent.get(address) ?? []).filter((time) => now - time < LIMIT.windowMs);
+  recent.set(address, [...times, now].slice(-LIMIT.max - 1));
+  return times.length >= LIMIT.max;
+}
 
 const read = (data: FormData, name: string) => {
   const value = data.get(name);
-  return typeof value === "string" ? value.trim().slice(0, MAX_LENGTH) : "";
+  // Forms send each line break as two characters, and the field counted one.
+  return typeof value === "string" ? value.replace(/\r\n/g, "\n").trim().slice(0, MAX_ANSWER) : "";
 };
 
 function isValid(type: string, value: string) {
   if (!value) return false;
-  if (type === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  if (type === "email") return value.length <= 254 && EMAIL.test(value);
   // The page already checked it against its country: with the code, the shortest ones have eight digits.
   if (type === "tel") return /^\+?[\d\s().-]+$/.test(value) && value.replace(/\D/g, "").length >= 8;
   return true;
@@ -40,12 +55,18 @@ export async function submitApplication(_: FormState, data: FormData): Promise<F
   const invalid = form.fields.filter((field) => !isValid(field.type, answers[field.name])).map((field) => field.name);
   if (invalid.length > 0) return { status: "invalid", message: formNotes.invalid, invalid };
 
-  if (!published) return { status: "preview", message: formNotes.previewSent };
+  if (!isOpen[form.kind]) return { status: "preview", message: formNotes.previewSent };
 
   // Hidden from people: only a bot fills it. It gets the same answer as everyone, so it learns nothing.
   if (read(data, "leave_empty")) {
     console.warn(`[mce intake] dropped a "${kind}" form: the hidden field was filled`);
     return { status: "sent" };
+  }
+
+  const address = (await headers()).get("x-forwarded-for")?.split(",")[0].trim();
+  if (address && isFlooding(address)) {
+    console.warn(`[mce intake] refused a "${kind}" form: too many from the same connection`);
+    return { status: "failed", message: formNotes.failed };
   }
 
   const url = process.env.MCE_INTAKE_URL;

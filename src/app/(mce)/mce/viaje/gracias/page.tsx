@@ -27,7 +27,7 @@ export default function TripThanksPage() {
         <Link href="/mce" className="link">
           {tripThanks.back}
         </Link>
-        {!published && <p className="form-note">{formNotes.previewSent}</p>}
+        {!published.club && <p className="form-note">{formNotes.previewSent}</p>}
       </div>
     </main>
   );

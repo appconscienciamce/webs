@@ -7,7 +7,7 @@ import { submitApplication, type FormState } from "@/app/(mce)/actions";
 import { CtaContent } from "@/components/cta-content";
 import { leerAtribucion } from "@/components/sierra-tracking";
 import { PhoneField } from "@/components/thanks/phone-field-lazy";
-import { formNotes, phoneCopy, type FormCopy } from "@/content/mce";
+import { formNotes, MAX_ANSWER, phoneCopy, type FormCopy } from "@/content/mce";
 
 const INITIAL: FormState = { status: "idle" };
 
@@ -55,7 +55,8 @@ export function ApplicationForm({ copy }: { copy: FormCopy }) {
   const messageRef = useRef<HTMLParagraphElement>(null);
   const sentRef = useRef<HTMLDivElement>(null);
   // Same id on every retry, so an answer stored behind a failed response can be told apart.
-  const submissionId = useRef("");
+  /** Sending the same answers again keeps the id, so a retry is not counted twice; a correction is a new one. */
+  const sent = useRef({ answers: "", id: "" });
   // `pending` only changes on the next render: a fast double tap gets there first.
   const busy = useRef(false);
   const done = state.status === "sent" || state.status === "preview";
@@ -110,8 +111,9 @@ export function ApplicationForm({ copy }: { copy: FormCopy }) {
         if (busy.current || waiting) return;
         busy.current = true;
         const data = new FormData(e.currentTarget);
-        submissionId.current ||= crypto.randomUUID();
-        data.set("submissionId", submissionId.current);
+        const answers = JSON.stringify(copy.fields.map((field) => data.get(field.name)));
+        if (sent.current.answers !== answers) sent.current = { answers, id: crypto.randomUUID() };
+        data.set("submissionId", sent.current.id);
         for (const [name, value] of Object.entries(leerAtribucion().utm)) if (value) data.set(name, value);
         startTransition(() => action(data));
       }}
@@ -130,7 +132,7 @@ export function ApplicationForm({ copy }: { copy: FormCopy }) {
           name: field.name,
           autoComplete: field.autoComplete,
           required: true,
-          maxLength: 2000,
+          maxLength: MAX_ANSWER,
           "aria-invalid": state.invalid?.includes(field.name) || undefined,
         };
         return (
