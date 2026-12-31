@@ -1,0 +1,239 @@
+/**
+ * Copy and settings of the Consciencia MCE pages: /mce, /mce/club, /mce/viaje, /mce/viaje/gracias, /2027 and /2027/mapa.
+ * Everything Santiago may want to change lives here.
+ */
+
+import type { PhoneCopy } from "@/components/thanks/phone-field-lazy";
+
+/** What the person signed up for. It travels with every form, so the three lists never mix. */
+export type ApplicationKind = "club_mce" | "viaje_mistico" | "clase_2027";
+
+export type Field = {
+  name: string;
+  label: string;
+  type: "text" | "tel" | "email" | "textarea";
+  autoComplete?: string;
+};
+
+export type FormCopy = {
+  kind: ApplicationKind;
+  fields: Field[];
+  submit: string;
+  sending: string;
+  sentTitle: string;
+  sent?: string;
+  /** Page that opens once the form was received. Without it, the confirmation takes the place of the form. */
+  thanks?: string;
+  /** Offered once the form was received. `later` copies the link, and `copied` confirms it. */
+  next?: { href: string; label: string; later: string; copied: string };
+};
+
+/** The second part is set in the italic serif. */
+export type TitleParts = [string, string];
+
+/** `photo` is what is seen through the portal on the way there. */
+export type Door = { name: TitleParts; status: string; action: string; href: string; photo: string };
+
+export type Photo = { src: string; alt: string; big?: boolean };
+
+/**
+ * While false, the pages stay out of search engines and never send a form: the confirmation says so.
+ * Before turning it on, set MCE_INTAKE_URL: without it every form answers with an error.
+ */
+export const published = false;
+
+const contactFields: Field[] = [
+  { name: "name", label: "Nombre completo", type: "text", autoComplete: "name" },
+  { name: "email", label: "Email", type: "email", autoComplete: "email" },
+  { name: "phone", label: "Tu WhatsApp", type: "tel" },
+];
+
+/** The phone field starts on the country of the device's time zone, and any other can be picked. */
+export const phoneCopy: PhoneCopy = {
+  phone: "Tu WhatsApp",
+  phoneHint: "Elegí tu país y escribí tu número.",
+  phoneCountry: "País",
+  phoneSearch: "Buscar país o código",
+  phoneEmpty: "No encontramos ese país.",
+  phoneRequired: "Ingresá tu número de WhatsApp.",
+  phoneInvalid: "Revisá el número: no parece válido para el país elegido.",
+};
+
+export const home = {
+  seo: {
+    title: "Consciencia MCE",
+    description: "Una red global de líderes, empresarios y creadores conscientes.",
+  },
+  description: "Una red global de líderes, empresarios y creadores conscientes.",
+  club: {
+    name: ["Club", "MCE"],
+    status: "Inscripciones abiertas",
+    action: "Quiero entrar",
+    href: "/mce/club",
+    photo: "/media/santiago/dia-1.webp",
+  } satisfies Door,
+  nextTrip: {
+    name: ["Viaje místico", "iniciático"],
+    status: "Próximo viaje",
+    action: "Quiero ser parte",
+    href: "/mce/viaje",
+    photo: "/mce/amanecer.webp",
+  } satisfies Door,
+  /** The sealed plate under the symbol: it can be seen, not opened. */
+  closed: { name: ["Círculo", "privado"] as TitleParts, status: "Para muy pocos. Hoy está cerrado." },
+  /** The cards of the symbol: one loop is the Club, the other the trip. */
+  cards: {
+    club: Array.from({ length: 9 }, (_, i) => `/mce/loop/club-${i + 1}.webp`),
+    trip: Array.from({ length: 12 }, (_, i) => `/mce/loop/viaje-${i + 1}.webp`),
+  },
+  trip: {
+    title: ["Así fue", "Egipto"] as TitleParts,
+    text: "Aplicá para ser parte del próximo viaje místico iniciático.",
+    action: "Quiero ser parte",
+    photos: [
+      { src: "/mce/mesa-desierto.webp", alt: "Una mesa larga compartida en el desierto", big: true },
+      { src: "/mce/grupo-piramides.webp", alt: "Parte del grupo con las pirámides de fondo" },
+      { src: "/mce/camellos.webp", alt: "Parte del grupo sobre camellos" },
+      { src: "/mce/velas.webp", alt: "Una mesa a la luz de las velas dentro de una carpa" },
+      { src: "/mce/kiosco.webp", alt: "Templo de piedra a orillas del Nilo" },
+      { src: "/mce/grupo-medinet.webp", alt: "El grupo en la entrada de un templo egipcio", big: true },
+      { src: "/mce/campamento.webp", alt: "Campamento en el desierto al pie de las montañas" },
+      { src: "/mce/globos.webp", alt: "Un viajero camina al amanecer con dos globos aerostáticos detrás" },
+      { src: "/mce/coloso.webp", alt: "El grupo a los pies de una estatua iluminada" },
+      { src: "/mce/grupo-desierto.webp", alt: "El grupo junto a las camionetas en el desierto" },
+      { src: "/mce/camara.webp", alt: "El grupo dentro de una cámara de piedra", big: true },
+      { src: "/mce/santiago-santuario.webp", alt: "Santiago en la cámara iluminada de un templo" },
+      { src: "/mce/grupo-lamparas.webp", alt: "El grupo bajo las lámparas de una mezquita" },
+      { src: "/mce/grupo-abydos.webp", alt: "El grupo entre las ruinas de un templo" },
+      { src: "/mce/laberinto.webp", alt: "El grupo recorre un laberinto de piedras" },
+    ] satisfies Photo[],
+  },
+  footer: "© Consciencia MCE 2027",
+};
+
+export const club = {
+  seo: {
+    title: "Club MCE · Consciencia MCE",
+    description: "Un espacio para trabajar tu identidad, tus hábitos y tu forma de liderar junto a otros emprendedores.",
+  },
+  title: ["Club", "MCE"] as TitleParts,
+  text: "Un espacio para trabajar tu identidad, tus hábitos y tu forma de liderar junto a otros emprendedores.",
+  /** YouTube or Vimeo embed URL, with subtitles and without autoplay. While null, the page shows the photo alone. */
+  video: null as string | null,
+  videoTitle: "¿Qué es el Club?",
+  poster: { src: "/media/santiago/dia-1.webp", alt: "Santiago Gómez de pie en el centro de una ronda de trabajo" },
+  videoPending: "Acá va el video de Santi",
+  yes: {
+    title: "Es para vos si",
+    items: [
+      "Sabés que podés dar más en tu negocio y en tu vida, y todavía no lográs sostenerlo.",
+      "Entendés mucho de desarrollo personal, pero tu día a día sigue igual.",
+      "Querés crecer en lo material sin dejar de lado lo espiritual.",
+    ],
+  },
+  no: {
+    title: "No es para vos si",
+    items: ["Buscás otra estrategia de ventas.", "Hoy no podés hacerte un lugar en la semana para entrenar."],
+  },
+  formTitle: "Aplicar al Club",
+  form: {
+    kind: "club_mce",
+    fields: [...contactFields, { name: "reason", label: "¿Qué querés trabajar en el Club?", type: "textarea" }],
+    submit: "Enviar mi aplicación",
+    sending: "Enviando",
+    sentTitle: "Recibimos tu aplicación al Club MCE",
+  } satisfies FormCopy,
+};
+
+export const trip = {
+  seo: {
+    title: "Próximo viaje místico iniciático · Consciencia MCE",
+    description: "Aplicá para ser parte del próximo viaje de Consciencia MCE.",
+  },
+  title: ["Viaje místico", "iniciático"] as TitleParts,
+  text: "Aplicá para ser parte del próximo viaje de Consciencia MCE.",
+  photo: { src: "/mce/amanecer.webp", alt: "Siluetas en la cima de una montaña al amanecer" },
+  caption: "Egipto, 2026",
+  form: {
+    kind: "viaje_mistico",
+    fields: [...contactFields, { name: "reason", label: "¿Qué te mueve a hacer este viaje?", type: "textarea" }],
+    submit: "Enviar mi aplicación",
+    sending: "Enviando",
+    sentTitle: "Recibimos tu aplicación al próximo viaje",
+    thanks: "/mce/viaje/gracias",
+  } satisfies FormCopy,
+};
+
+export const tripThanks = {
+  seo: { title: "Recibimos tu aplicación · Consciencia MCE" },
+  title: ["Recibimos tu", "aplicación"] as TitleParts,
+  /** Invite link of the WhatsApp community. While null, the page shows no button for it. */
+  community: null as string | null,
+  communityAction: "Entrar a la comunidad",
+  back: "Volver al inicio",
+};
+
+/** For example "Sábado 9 de enero, 11 h de Argentina". While null, only the confirmation speaks of it. */
+const classDate: string | null = null;
+
+export const event = {
+  seo: {
+    title: "Creá tu 2027 · Clase gratuita con Santiago Gómez",
+    description: "Una clase gratuita para mirar cómo estás hoy y elegir qué querés empezar a cambiar.",
+  },
+  title: ["Creá tu", "2027"] as TitleParts,
+  text: "Una clase gratuita de un día entero con Santiago Gómez, para mirar cómo estás hoy y elegir qué querés empezar a cambiar.",
+  date: classDate as string | null,
+  action: "Quiero registrarme gratis",
+  photo: { src: "/mce/desierto-grupo.webp", alt: "Un grupo reunido en el centro de un laberinto de piedras, al pie de una montaña" },
+  areas: {
+    title: ["¿A qué parte de tu vida le querés", "hacer más lugar?"] as TitleParts,
+    items: [
+      { name: "Relaciones", question: "¿Con quién querés estar más presente?" },
+      { name: "Propósito", question: "¿Qué querés construir este año?" },
+      { name: "Riqueza", question: "¿En qué querés usar tu dinero?" },
+      { name: "Físico", question: "¿Qué necesita hoy tu cuerpo?" },
+    ],
+  },
+  egypt: {
+    title: ["¿Qué te llevás de un viaje cuando", "volvés a tu rutina?"] as TitleParts,
+    text: "En la clase traemos lo que vivimos en Egipto a la vida de todos los días.",
+    alt: "Una mesa larga y un campamento al pie de una montaña, en el desierto",
+  },
+  map: {
+    title: ["Tu mapa de", "partida"] as TitleParts,
+    text: "Lo armás apenas te registrás.",
+    /** One for each stop of the route: Giza, Luxor, Filae and Abu Simbel. The first photo is from Pexels (34852222), free to use. */
+    steps: [
+      { text: "Respondé ocho preguntas", photo: "/mce/mapa-giza.webp" },
+      { text: "Mirá tu puntaje en cada área", photo: "/mce/mapa-luxor.webp" },
+      { text: "Elegí un área para empezar", photo: "/mce/mapa-filae.webp" },
+      { text: "Llevate un primer paso para esta semana", photo: "/mce/mapa-abu-simbel-entero.webp" },
+    ],
+  },
+  registration: {
+    title: ["Quiero participar de la", "clase"] as TitleParts,
+    text: "Gratis. Un día entero con Santiago Gómez.",
+    photo: { src: "/mce/arco.webp", alt: "El grupo cruza un arco de piedra hacia la luz" },
+  },
+  form: {
+    kind: "clase_2027",
+    fields: contactFields,
+    submit: "Registrarme gratis",
+    sending: "Registrando",
+    sentTitle: "Tu lugar está reservado",
+    sent: classDate ?? "El día y la hora te llegan por WhatsApp.",
+    next: {
+      href: "/2027/mapa",
+      label: "Crear mi mapa",
+      later: "Hacerlo más tarde",
+      copied: "Copiamos el link de tu mapa. Abrilo cuando quieras.",
+    },
+  } satisfies FormCopy,
+};
+
+export const formNotes = {
+  previewSent: "Vista previa: no se envió nada.",
+  invalid: "Revisá los campos marcados.",
+  failed: "No pudimos recibir tus datos. Probá de nuevo en unos minutos.",
+};
